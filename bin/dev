@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Run Rails and the Vite dev server together, with hot reload for React.
+# Extra arguments are passed to Vite, for example: bin/dev --open
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export PORT="${PORT:-3000}"
+export VITE_DEV_SERVER=1
+export VITE_BACKEND_URL="${VITE_BACKEND_URL:-http://127.0.0.1:$PORT}"
+
+(cd backend && { bundle check >/dev/null || bundle install; } && bin/rails db:prepare)
+[ -x frontend/node_modules/.bin/vite ] || (cd frontend && npm ci)
+
+pids=()
+trap 'kill "${pids[@]}" 2>/dev/null || true; wait' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+(cd backend && exec bin/rails server) &
+pids+=($!)
+(cd frontend && exec node_modules/.bin/vite "$@") &
+pids+=($!)
+
+echo "Develop on the Vite URL printed below (default http://localhost:5173), not port $PORT."
+
+# Stop both if either exits, so Vite never proxies to a stale Rails server.
+while kill -0 "${pids[0]}" 2>/dev/null && kill -0 "${pids[1]}" 2>/dev/null; do
+  sleep 1
+done
+exit 1

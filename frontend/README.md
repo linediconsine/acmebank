@@ -1,0 +1,50 @@
+# React frontend
+
+The React application mounts inside the authenticated Rails `/games` page.
+It is a starter only; the game interface has not been built yet.
+
+## Development
+
+Use Node.js 22.12+ (or a newer version supported by Vite) and the Ruby
+version in `backend/.ruby-version`. From the repository root, run:
+
+```sh
+make dev
+```
+
+This installs missing dependencies, prepares the database, and starts Rails
+and Vite together. Stop any Rails or Vite server that is already running
+first. Press Ctrl-C to stop both.
+
+Visit `http://localhost:5173`, register or sign in, and edit files in
+`frontend/src/`: changes appear in the browser without a rebuild or reload.
+Do not use port 3000 while developing; it cannot serve the Vite modules.
+
+Vite proxies Rails pages and `/api` requests to
+`http://127.0.0.1:3000`, keeping the browser on one origin. Set `PORT` to
+run Rails on a different port. `bin/dev` also sets `VITE_DEV_SERVER=1`,
+which makes Rails load React from Vite and allows the Vite WebSocket and
+injected styles in the development content security policy. Arguments are
+passed to Vite, for example `bin/dev --open`.
+
+Cookie-authenticated POST requests must include the `X-CSRF-Token` value
+from the Rails `csrf-token` meta tag. The JWT remains in an HttpOnly cookie.
+See the [API reference](../docs/API.md).
+
+## Production
+
+Build before deploying:
+
+```sh
+cd frontend
+npm ci
+npm run build
+```
+
+The build writes `game.js`, `game.css`, and any supporting assets to
+`backend/public/frontend/`. Deploy that directory with Rails or serve it at
+`/frontend/` through the reverse proxy. Production Rails loads those files
+from the same origin; the Vite development server and its CSP exceptions are
+not used. See the [backend deployment notes](../backend/README.md).
+
+Run `npm run lint` to check the frontend.

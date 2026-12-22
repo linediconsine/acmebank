@@ -20,6 +20,7 @@ the browser login page are public.
 | POST | `/login` | Sign in through the browser form. | Public; CSRF token required |
 | GET | `/register` | Display the browser account creation form. | Public |
 | POST | `/register` | Create an account through the browser form. | Public; CSRF token required |
+| GET | `/games` | Show the authenticated React mounting page. | JWT cookie |
 | GET | `/welcome` | Show browser sign-in confirmation. | JWT cookie |
 
 ## Register and sign in

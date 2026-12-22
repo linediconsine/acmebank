@@ -12,8 +12,14 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert_select "input[type=email][autocomplete=username][required]"
     assert_select "input[type=password][autocomplete=current-password][required]"
     post "/login", params: { email: @user.email, password: "a secure password" }
-    assert_redirected_to "/welcome"
+    assert_redirected_to "/games"
     assert_match(/hanoi_token=.*HttpOnly/i, Array(response.headers["Set-Cookie"]).join("\n"))
+    follow_redirect!
+    assert_response :success
+    assert_select "main h1", "Games"
+    assert_select "#game-root"
+    assert_select 'script[type="module"][src="/frontend/game.js"]'
+    assert_select 'link[rel="stylesheet"][href="/frontend/game.css"]'
     get "/api/now"
     assert_response :not_found
   end
@@ -32,7 +38,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     get "/login"
     token = css_select("input[name=authenticity_token]").first["value"]
     post "/login", params: { email: @user.email, password: "a secure password", authenticity_token: token }
-    assert_redirected_to "/welcome"
+    assert_redirected_to "/games"
 
     post "/api/newGame"
     assert_response :unprocessable_entity
@@ -45,6 +51,51 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert @user.reload.game
   ensure
     ActionController::Base.allow_forgery_protection = previous
+  end
+
+  test "games page rejects missing and invalid jwt cookies" do
+    get "/games"
+    assert_redirected_to "/login"
+
+    cookies[:hanoi_token] = "invalid"
+    get "/games"
+    assert_redirected_to "/login"
+
+    now = Time.current.to_i
+    cookies[:hanoi_token] = JWT.encode(
+      { sub: @user.id.to_s, iat: now - 60, exp: now - 1 },
+      Rails.configuration.x.jwt_secret, "HS256"
+    )
+    get "/games"
+    assert_redirected_to "/login"
+  end
+
+  test "games page provides a csrf token for cookie-authenticated API requests" do
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    get "/login"
+    token = css_select("input[name=authenticity_token]").first["value"]
+    post "/login", params: { email: @user.email, password: "a secure password", authenticity_token: token }
+    follow_redirect!
+    token = css_select("meta[name=csrf-token]").first["content"]
+    post "/api/newGame", headers: { "X-CSRF-Token" => token }
+    assert_response :created
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
+  end
+
+  test "games page loads vite modules when development mode is enabled" do
+    previous = ENV["VITE_DEV_SERVER"]
+    ENV["VITE_DEV_SERVER"] = "1"
+    Rails.env.stub(:development?, true) do
+      post "/login", params: { email: @user.email, password: "a secure password" }
+      follow_redirect!
+      assert_select 'script[type="module"][src="/@vite/client"]'
+      assert_select 'script[type="module"][src="/src/main.jsx"]'
+      assert_select 'script[src="/frontend/game.js"]', count: 0
+    end
+  ensure
+    ENV["VITE_DEV_SERVER"] = previous
   end
 
   test "production browser login sets secure cookie" do

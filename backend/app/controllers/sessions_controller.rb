@@ -1,4 +1,6 @@
 class SessionsController < ApplicationController
+  before_action :require_browser_login, only: :welcome
+
   def new
   end
 
@@ -15,7 +17,7 @@ class SessionsController < ApplicationController
         same_site: :strict,
         expires: JwtToken::LIFETIME.from_now
       }
-      redirect_to welcome_path
+      redirect_to games_path
     else
       flash.now[:alert] = "Invalid email or password"
       render :new, status: :unprocessable_entity
@@ -23,7 +25,5 @@ class SessionsController < ApplicationController
   end
 
   def welcome
-    @user = JwtToken.user(cookies[:hanoi_token]) if cookies[:hanoi_token].present?
-    redirect_to login_path, alert: "Please sign in" unless @user
   end
 end

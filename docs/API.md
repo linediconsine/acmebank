@@ -17,6 +17,7 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | POST | `/login` | Submit the sign-in form | Public, CSRF protected |
 | GET | `/register` | Display the registration form | Public |
 | POST | `/register` | Submit the registration form | Public, CSRF protected |
+| GET | `/games` | Display the authenticated React mounting page | JWT cookie |
 | GET | `/welcome` | Display sign-in confirmation | JWT cookie |
 
 The `/api` endpoints return JSON. The health and browser endpoints return HTML or redirects.
@@ -194,8 +195,9 @@ curl -i http://localhost:3000/health
 
 ## Browser routes
 
-- `GET /` and `GET /login` show the sign-in form; `POST /login` verifies credentials and redirects to `/welcome` on success. Invalid credentials return `422` with the form and an error.
+- `GET /` and `GET /login` show the sign-in form; `POST /login` verifies credentials and redirects to `/games` on success. Invalid credentials return `422` with the form and an error.
 - `GET /register` shows the account creation form; `POST /register` creates an account and redirects to `/login` on success. Invalid or duplicate input returns `422` with the form and an error.
+- `GET /games` serves an authenticated HTML page with the `#game-root` React mount point. It redirects to `/login` if the JWT cookie is missing or invalid. See the [frontend guide](../frontend/README.md) to start Vite or build the production bundle.
 - `GET /welcome` shows sign-in confirmation for a valid browser JWT cookie, otherwise redirects to `/login`.
 - Browser form submissions require the Rails CSRF token included in the form.
 

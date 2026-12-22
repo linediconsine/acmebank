@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   get "register", to: "registrations#new"
   post "register", to: "registrations#create"
+  get "games", to: "games#index"
   get "welcome", to: "sessions#welcome"
   root "sessions#new"
   get "health", to: "rails/health#show"

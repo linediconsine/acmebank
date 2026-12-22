@@ -17,6 +17,29 @@ Run the test suite with `bin/rails test`.
 
 See the [API reference](../docs/API.md) for all endpoints, authentication, and example requests.
 
+## React mounting page
+
+Browser login redirects to the authenticated `/games` HTML page. The React
+starter mounts into `#game-root`. See the [frontend guide](../frontend/README.md)
+for running Vite with Rails in development and building assets for production.
+The game interface itself is not implemented yet.
+
+The browser sends the HttpOnly JWT cookie with same-origin requests. Read
+the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
+cookie-authenticated POST requests. Do not copy the JWT into JavaScript
+storage. For example:
+
+```js
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const response = await fetch('/api/newGame', {
+  method: 'POST',
+  credentials: 'same-origin',
+  headers: { 'X-CSRF-Token': csrfToken }
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+const board = await response.json();
+```
+
 ## Production
 
 Set `JWT_SECRET` to a unique random secret of at least 32 bytes and set

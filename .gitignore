@@ -9,3 +9,4 @@ assignment/**
 !/backend/storage/.keep
 /backend/.bundle
 /backend/public/assets
+/backend/public/frontend/
