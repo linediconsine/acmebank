@@ -1,0 +1,21 @@
+<main class="panel">
+  <h1>Sign in</h1>
+  <% if flash[:alert] %>
+    <p class="error" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+  <% if flash[:notice] %>
+    <p role="status"><%= flash[:notice] %></p>
+  <% end %>
+  <%= form_with url: login_path, method: :post do |form| %>
+    <div class="field">
+      <%= form.label :email, "Email (required)" %>
+      <%= form.email_field :email, autocomplete: "username", spellcheck: false, required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :password, "Password (required)" %>
+      <%= form.password_field :password, autocomplete: "current-password", required: true %>
+    </div>
+    <%= form.button "Sign in", type: "submit" %>
+  <% end %>
+  <p><%= link_to "Create an account", register_path %></p>
+</main>

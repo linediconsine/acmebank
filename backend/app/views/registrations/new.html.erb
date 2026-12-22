@@ -1,0 +1,18 @@
+<main class="panel">
+  <h1>Create an account</h1>
+  <% if flash[:alert] %>
+    <p class="error" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+  <%= form_with url: register_path, method: :post do |form| %>
+    <div class="field">
+      <%= form.label :email, "Email (required)" %>
+      <%= form.email_field :email, value: @email, autocomplete: "username", spellcheck: false, required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :password, "Password (required, at least 12 characters)" %>
+      <%= form.password_field :password, autocomplete: "new-password", minlength: 12, required: true %>
+    </div>
+    <%= form.button "Create account", type: "submit" %>
+  <% end %>
+  <p><%= link_to "Sign in", login_path %></p>
+</main>
