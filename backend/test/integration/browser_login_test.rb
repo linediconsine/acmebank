@@ -21,7 +21,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert_select 'script[type="module"][src="/frontend/game.js"]'
     assert_select 'link[rel="stylesheet"][href="/frontend/game.css"]'
     get "/api/now"
-    assert_response :not_found
+    assert_response :success
   end
 
   test "does not sign in with invalid credentials" do

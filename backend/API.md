@@ -13,7 +13,7 @@ the browser login page are public.
 | POST | `/api/login` | Exchange credentials for a 30-minute JWT. | Public |
 | POST | `/api/newGame` | Start or replace your game using `HANOI_DISKS`. | JWT |
 | POST | `/api/move/:disk-to-:rod` | Move a topmost disk to rod A, B, or C. | JWT |
-| GET | `/api/now` | Return your saved board and move count. | JWT |
+| GET | `/api/now` | Return your saved board and move count, creating a game if you have none. | JWT |
 | GET | `/api/solve` | Suggest one optimal next move; does not alter the game. | JWT |
 | GET | `/health` | Check whether the application booted successfully. | Public |
 | GET | `/` or `/login` | Display the browser sign-in form. | Public |
@@ -77,7 +77,8 @@ response has `complete` and `next_move`; the latter is an object such as
 always rod C. No full solution is generated.
 
 Invalid input or an illegal move returns 422, invalid or missing JWTs return
-401, and a missing game returns 404. The service rate-limits API traffic
+401, and a missing game returns 404 from the move and solve endpoints
+(`/api/now` creates one instead). The service rate-limits API traffic
 to 120 requests per IP per minute and registration/login to 20 per IP per
 minute, returning 429 when exceeded. The in-memory limiter is per process,
 not a distributed production limit.

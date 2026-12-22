@@ -10,7 +10,7 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | POST | `/api/login` | Exchange credentials for a JWT | Public |
 | POST | `/api/newGame` | Create or replace your game | JWT |
 | POST | `/api/move/:move` | Make one legal move | JWT |
-| GET | `/api/now` | Retrieve your current board | JWT |
+| GET | `/api/now` | Retrieve your current board, creating a game if needed | JWT |
 | GET | `/api/solve` | Get an optimal next move | JWT |
 | GET | `/health` | Check application health | Public |
 | GET | `/` or `/login` | Display the sign-in form | Public |
@@ -151,11 +151,9 @@ curl -sS -X POST http://localhost:3000/api/move/1-to-B \
 
 ## GET `/api/now`
 
-Retrieve the authenticated user's current saved board.
+Retrieve the authenticated user's current saved board. If the user has no game, one is created first, using the configured `HANOI_DISKS` count. An existing game, including a completed one, is never replaced.
 
-**Success:** `200 OK`, with the board response.
-
-**Error:** `404` with `{"error":"Game not found"}` if no game exists.
+**Success:** `200 OK`, with the board response, whether the game already existed or was just created.
 
 ```sh
 curl -sS http://localhost:3000/api/now \

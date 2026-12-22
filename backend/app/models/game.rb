@@ -22,10 +22,22 @@ class Game < ApplicationRecord
   def self.start_for!(user, disk_count)
     with_user_lock(user) do
       game = find_or_initialize_by(user_id: user.id)
-      game.update!(disk_count: disk_count, positions: "A" * disk_count, move_count: "0")
+      game.update!(initial_state(disk_count))
       game
     end
   end
+
+  # Returns the saved game untouched, creating one only if the user has none.
+  def self.current_for!(user, disk_count)
+    find_by(user_id: user.id) || with_user_lock(user) do
+      find_or_create_by!(user_id: user.id) { |game| game.assign_attributes(initial_state(disk_count)) }
+    end
+  end
+
+  def self.initial_state(disk_count)
+    { disk_count: disk_count, positions: "A" * disk_count, move_count: "0" }
+  end
+  private_class_method :initial_state
 
   def board
     rods = { "A" => [], "B" => [], "C" => [] }

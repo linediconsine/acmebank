@@ -25,6 +25,18 @@ class GameCreationTest < ActionDispatch::IntegrationTest
     assert_equal "AA", @other.reload.game.positions
   end
 
+  test "viewing the current board creates a game only when there is none" do
+    get "/api/now", headers: @headers
+    assert_response :success
+    assert_equal({ "A" => [3, 2, 1], "B" => [], "C" => [] }, response.parsed_body["rods"])
+    game = @user.reload.game
+    game.update!(positions: "BAA", move_count: "1")
+
+    get "/api/now", headers: @headers
+    assert_equal "1", response.parsed_body["move_count"]
+    assert_equal [game.id], Game.where(user: @user).ids
+  end
+
   test "rejects a user-supplied count without changing the existing game" do
     game = Game.start_for!(@user, 3)
     post "/api/newGame", params: { disks: 64 }, headers: @headers, as: :json

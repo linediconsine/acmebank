@@ -30,7 +30,7 @@ Use an established JWT library with an explicitly configured algorithm and a sec
 
 ### Game API
 
-Use `POST /api/newGame`, `POST /api/move/:disk-to-:rod`, `GET /api/now`, and `GET /api/solve`. Return structured JSON and explicit errors; all game operations derive user identity from the JWT, never a caller-provided user ID. Board arrays run bottom to top. Mutations use POST to prevent accidental changes by safe requests. One active game matches the requested implicit game selection.
+Use `POST /api/newGame`, `POST /api/move/:disk-to-:rod`, `GET /api/now`, and `GET /api/solve`. Return structured JSON and explicit errors; all game operations derive user identity from the JWT, never a caller-provided user ID. Board arrays run bottom to top. Mutations use POST to prevent accidental changes by safe requests, except that `GET /api/now` creates a game when the user has none; it never changes an existing game. One active game matches the requested implicit game selection.
 
 ### Optimal guidance
 

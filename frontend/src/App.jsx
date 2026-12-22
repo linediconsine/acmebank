@@ -12,7 +12,6 @@ function App() {
       try {
         // Same-origin requests send the HttpOnly login cookie automatically.
         const response = await fetch('/api/now', { signal: controller.signal })
-        if (response.status === 404) return setMessage('No game yet.')
         if (response.status === 401) return setMessage('Session expired. Reload the page to sign in.')
         if (!response.ok) throw new Error(`Request failed: ${response.status}`)
         setGame(await response.json())

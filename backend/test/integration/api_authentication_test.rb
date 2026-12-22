@@ -10,7 +10,7 @@ class ApiAuthenticationTest < ActionDispatch::IntegrationTest
     assert_response :success
     token = response.parsed_body.fetch("token")
     get "/api/now", headers: { "Authorization" => "Bearer #{token}" }
-    assert_response :not_found
+    assert_response :success
   end
 
   test "invalid credentials produce a generic failure" do

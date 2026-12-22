@@ -10,12 +10,7 @@ module Api
     end
 
     def show
-      game = Game.find_by(user_id: @current_user.id)
-      if game
-        render json: game.board
-      else
-        render json: { error: "Game not found" }, status: :not_found
-      end
+      render json: Game.current_for!(@current_user, Rails.configuration.x.hanoi_disks).board
     end
 
     def move

@@ -30,4 +30,21 @@ class GameConcurrencyTest < ActiveSupport::TestCase
   ensure
     user&.destroy!
   end
+
+  test "simultaneous first views share one new game" do
+    user = User.create!(email: "first-view@example.com", password: "a secure password")
+    start = Queue.new
+    threads = 2.times.map do
+      Thread.new do
+        ActiveRecord::Base.connection_pool.with_connection do
+          start.pop
+          Game.current_for!(user, 3).id
+        end
+      end
+    end
+    2.times { start << true }
+    assert_equal 1, threads.map(&:value).uniq.size
+  ensure
+    user&.destroy!
+  end
 end

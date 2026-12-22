@@ -41,7 +41,7 @@ The authenticated `GET /api/now` endpoint SHALL return the user's current board 
 
 #### Scenario: No game
 - **WHEN** a user without an active game requests the current board
-- **THEN** the service returns a not-found response
+- **THEN** the service creates one game with the configured disk count and returns its board
 
 ### Requirement: Perform a legal move
 The authenticated `POST /api/move/:disk-to-:rod` endpoint SHALL move the specified topmost disk to rod A, B, or C only when the destination differs from the source and is empty or topped by a larger disk. A successful move SHALL persist the board and increment the move count once.
