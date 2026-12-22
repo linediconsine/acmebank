@@ -15,6 +15,12 @@ invalid settings at startup.
 
 Run the test suite with `bin/rails test`.
 
+To run the Playwright API tests, install the frontend dependencies with
+`cd ../frontend && npm ci`, then run `npm run test:api`. The suite starts its
+own Rails test server on port 3217 with three disks and uses the separate
+`backend/storage/playwright.sqlite3` database. Test accounts remain in that
+database between runs. No browser installation is needed for API tests.
+
 See the [API reference](../docs/API.md) for all endpoints, authentication, and example requests.
 
 ## React mounting page
