@@ -1,8 +1,11 @@
 # React frontend
 
 The React application mounts inside the authenticated Rails `/games` page.
-It shows the current game from `GET /api/now`; the playable interface has not
-been built yet.
+It shows the current game from `GET /api/now`. Select a source column and then a
+destination with a mouse, touch, or keyboard to move its top disk. The Start,
+Spare, and Goal towers and labels are selectable. Select the source again to
+cancel. The server validates each move.
+Select Solve to play one optimal move; select it again for the next move.
 
 ## Development
 

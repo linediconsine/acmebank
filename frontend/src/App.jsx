@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import HanoiBoard from './HanoiBoard'
 import './App.css'
 
 function App() {
@@ -31,13 +32,7 @@ function App() {
       <p>
         Disks: {game.disk_count} · Moves: {game.move_count} · {game.complete ? 'Complete' : 'In progress'}
       </p>
-      <ul className="game-status">
-        {Object.entries(game.rods).map(([rod, disks]) => (
-          <li key={rod}>
-            Rod {rod} (bottom to top): {disks.join(', ') || 'empty'}
-          </li>
-        ))}
-      </ul>
+      <HanoiBoard game={game} onGameChange={setGame} />
     </section>
   )
 }

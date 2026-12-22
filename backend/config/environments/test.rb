@@ -28,8 +28,8 @@ Rails.application.configure do
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
-  # Disable request forgery protection in test environment.
-  config.action_controller.allow_forgery_protection = false
+  # Browser tests can exercise the same CSRF protection as production.
+  config.action_controller.allow_forgery_protection = ENV["PLAYWRIGHT_CSRF_PROTECTION"] == "1"
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr

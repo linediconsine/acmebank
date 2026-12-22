@@ -82,6 +82,8 @@ async function expectSolved(request, headers, board, moveCount) {
 }
 
 test('protected API endpoints reject missing and invalid authorization', async ({ request }) => {
+  const loginPage = await request.get('/login')
+  const csrf = (await loginPage.text()).match(/<meta name="csrf-token" content="([^"]+)"/)[1]
   const endpoints = [
     ['post', '/api/newGame'],
     ['post', '/api/move/1-to-B'],
@@ -90,7 +92,7 @@ test('protected API endpoints reject missing and invalid authorization', async (
   ]
 
   for (const [method, path] of endpoints) {
-    for (const headers of [{}, { Authorization: 'Bearer invalid' }]) {
+    for (const headers of [{ 'X-CSRF-Token': csrf }, { Authorization: 'Bearer invalid' }]) {
       const response = await request[method](path, { headers })
       expect(response.status(), `${method.toUpperCase()} ${path}`).toBe(401)
       expect(await response.json()).toEqual({ error: 'Unauthorized' })

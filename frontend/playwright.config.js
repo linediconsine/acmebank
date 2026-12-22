@@ -16,6 +16,7 @@ export default defineConfig({
       RAILS_ENV: 'test',
       DATABASE_URL: 'sqlite3:storage/playwright.sqlite3',
       HANOI_DISKS: '3',
+      PLAYWRIGHT_CSRF_PROTECTION: '1',
     },
   },
 })
