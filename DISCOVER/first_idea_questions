@@ -1,0 +1,39 @@
+Hi Laura,
+
+Thanks for the brief. To make sure we build the right thing, here are 10 questions, most important first. You can simply reply with the number and letter (e.g. "1C, 2B"), and add detail wherever none of the options fit.
+
+1. What should customers do? (a) Play the puzzle (b) Watch it being solved (c) Both
+Decides: the core product we build.
+
+2. The puzzle can get huge: 50 disks takes over a quadrillion moves. What is the largest size you need, and what should customers see for it? (a) Every move, a few at a time (b) A summary and any step they choose (c) Small sizes only
+Decides: the algorithm, limits and screen design.
+
+3. How should customers sign in? (a) Existing Acme Bank login (b) A new account for the game
+Decides: the authentication design.
+
+4. What should we remember about each player? (a) Nothing beyond sign-in (b) Their progress and history (c) Progress plus a public leaderboard with display names
+Decides: the data we store and how we protect it.
+
+5. Where will customers find it? (a) A standalone website (b) Inside online banking (c) Inside your mobile app
+Decides: the integration approach.
+
+6. Will there be prizes or rewards? (a) Yes (b) No (c) Maybe later
+Decides: how strongly we must prevent cheating.
+
+7. What will most customers use? (a) Phones (b) Computers (c) Both equally
+Decides: the layout and touch controls.
+
+8. How many people do you expect at the busiest time? (a) Hundreds (b) Thousands (c) More
+Decides: hosting capacity and request limits.
+
+9. What would make this a success, and by what date do you need it live?
+Decides: what goes into the first release.
+
+10. Are there rules we must follow, such as privacy, accessibility, languages or branding? Please name any you know of, and who on your security team we should contact.
+Decides: compliance and design requirements.
+
+If anything else is on your mind that we haven't asked about, please add it.
+
+Best regards,
+[Your name]
+Solutions Engineer, Incode
