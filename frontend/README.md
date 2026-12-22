@@ -1,7 +1,8 @@
 # React frontend
 
 The React application mounts inside the authenticated Rails `/games` page.
-It is a starter only; the game interface has not been built yet.
+It shows the current game from `GET /api/now`; the playable interface has not
+been built yet.
 
 ## Development
 

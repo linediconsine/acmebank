@@ -1,4 +1,4 @@
-.PHONY: dev
+.PHONY: dev build\:vite
 
 dev: ## Start backend and frontend with hot reload
 	@echo "Launching BOTH servers:"
@@ -8,3 +8,6 @@ dev: ## Start backend and frontend with hot reload
 	@echo "Open http://localhost:5173 in your browser. Press Ctrl-C to stop both."
 	@echo ""
 	@bin/dev
+
+build\:vite: ## Install frontend dependencies and build the bundle Rails serves
+	cd frontend && npm ci && npm run build

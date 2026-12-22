@@ -17,7 +17,7 @@ press Ctrl-C to stop both.
 ## Build mode
 
 ```sh
-(cd frontend && npm ci && npm run build)
+make build:vite
 (cd backend && bin/rails server)
 ```
 
