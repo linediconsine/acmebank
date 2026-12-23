@@ -2,5 +2,5 @@
 <main class="panel">
   <h1><%= t("sessions.welcome_title") %></h1>
   <p><%= t("sessions.welcome_as", email: @user.email) %></p>
-  <p><%= link_to t("sessions.view_game"), "/api/now" %></p>
+  <p><%= link_to t("sessions.view_game"), current_game_path %></p>
 </main>

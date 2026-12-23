@@ -36,7 +36,7 @@ function jsonResponse(body, status = 200) {
 // Answers leaderboard requests from `pages` and everything else from `other`.
 function stubFetch({ pages = [leaderboardPage(1, 1, [ana])], other } = {}) {
   const fetchMock = vi.fn(async (path) => {
-    if (path.startsWith('/api/leaderboard')) {
+    if (path.startsWith('/games/api/leaderboard')) {
       const page = Number(new URL(path, 'http://test').searchParams.get('page'))
       return jsonResponse(pages[page - 1])
     }
@@ -99,7 +99,7 @@ test('Continue starts the next level for this round and returns focus to the gam
   await user.click(screen.getByRole('button', { name: 'Continue' }))
 
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(fetchMock).toHaveBeenCalledWith('/api/continue/1', {
+  expect(fetchMock).toHaveBeenCalledWith('/games/api/continue/1', {
     method: 'POST',
     headers: { 'X-CSRF-Token': 'test-csrf-token' },
   })
@@ -109,7 +109,7 @@ test('Continue starts the next level for this round and returns focus to the gam
 
 test('a failed Continue refreshes the saved game and explains why in the dialog', async () => {
   const user = userEvent.setup()
-  stubFetch({ other: (path) => (path === '/api/now' ? jsonResponse(wonGame) : jsonResponse({}, 500)) })
+  stubFetch({ other: (path) => (path === '/games/api/now' ? jsonResponse(wonGame) : jsonResponse({}, 500)) })
   render(<GameHarness />)
 
   await user.click(screen.getByRole('button', { name: 'Continue' }))

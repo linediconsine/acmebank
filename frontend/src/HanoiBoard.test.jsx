@@ -67,7 +67,7 @@ test('submits a move with CSRF protection and displays the authoritative board',
   await waitFor(() => {
     expect(screen.getByText('1', { selector: '.game-stat strong' })).toBeVisible()
   })
-  expect(fetchMock).toHaveBeenCalledWith('/api/move/1-to-B', {
+  expect(fetchMock).toHaveBeenCalledWith('/games/api/move/1-to-B', {
     method: 'POST',
     headers: { 'X-CSRF-Token': 'test-csrf-token' },
   })
@@ -117,8 +117,8 @@ test('uses the solver recommendation to make one move', async () => {
   await user.click(screen.getByRole('button', { name: 'Solve' }))
 
   expect(await screen.findByText('1', { selector: '.game-stat strong' })).toBeVisible()
-  expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/solve')
-  expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/move/1-to-C', expect.any(Object))
+  expect(fetchMock).toHaveBeenNthCalledWith(1, '/games/api/solve')
+  expect(fetchMock).toHaveBeenNthCalledWith(2, '/games/api/move/1-to-C', expect.any(Object))
 })
 
 test('locks the controls and reports expired authentication', async () => {

@@ -6,7 +6,7 @@ import { videoOptions } from './video'
 
 test('language settings work on a phone through the development proxy', async ({ page, request, baseURL }) => {
   const credentials = newPlayer('settings')
-  expect((await request.post('/api/register', {
+  expect((await request.post('/games/api/register', {
     data: credentials,
     headers: { 'X-Forwarded-For': '198.51.100.39' },
   })).status()).toBe(201)
@@ -24,7 +24,7 @@ test('language settings work on a phone through the development proxy', async ({
     await server.listen()
     const proxyURL = `http://127.0.0.1:${server.httpServer.address().port}`
     await page.setViewportSize({ width: 320, height: 568 })
-    await page.goto(`${proxyURL}/login`)
+    await page.goto(`${proxyURL}/games/login`)
     await page.getByLabel('Email (required)').fill(credentials.email)
     await page.getByLabel('Password (required)').fill(credentials.password)
     await page.getByRole('button', { name: 'Sign in' }).click()
@@ -56,7 +56,7 @@ test('language settings work on a phone through the development proxy', async ({
 
 test('browser detection and account choices persist across devices and sign-ins', async ({ browser, request, baseURL }, testInfo) => {
   const credentials = newPlayer('devices')
-  expect((await request.post('/api/register', {
+  expect((await request.post('/games/api/register', {
     data: credentials,
     headers: { 'X-Forwarded-For': '198.51.100.40' },
   })).status()).toBe(201)
@@ -64,7 +64,7 @@ test('browser detection and account choices persist across devices and sign-ins'
   const secondDevice = await browser.newContext({ baseURL, locale: 'en-US', extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.41' }, ...videoOptions(testInfo) })
   try {
     const first = await firstDevice.newPage()
-    await first.goto('/login')
+    await first.goto('/games/login')
     await expect(first.locator('html')).toHaveAttribute('lang', 'es')
     await first.getByLabel('Correo electrónico (obligatorio)').fill(credentials.email)
     await first.getByLabel('Contraseña (obligatoria)').fill(credentials.password)
@@ -82,7 +82,7 @@ test('browser detection and account choices persist across devices and sign-ins'
     await expect(first.getByRole('status')).toHaveText('Cerraste sesión.')
 
     const second = await secondDevice.newPage()
-    await second.goto('/login')
+    await second.goto('/games/login')
     await second.getByLabel('Email (required)').fill(credentials.email)
     await second.getByLabel('Password (required)').fill(credentials.password)
     await second.getByRole('button', { name: 'Sign in' }).click()
@@ -115,7 +115,7 @@ test('unsupported browser language falls back to English', async ({ browser, bas
   const context = await browser.newContext({ baseURL, locale: 'fr-FR', ...videoOptions(testInfo) })
   try {
     const page = await context.newPage()
-    await page.goto('/login')
+    await page.goto('/games/login')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   } finally {
@@ -168,7 +168,7 @@ for (const language of [
   for (const width of [320, 1440]) {
     test(`${language.lang} authentication, settings and game fit at ${width}px`, async ({ browser, request, baseURL }, testInfo) => {
       const credentials = newPlayer('layout')
-      expect((await request.post('/api/register', {
+      expect((await request.post('/games/api/register', {
         data: credentials,
         headers: { 'X-Forwarded-For': `198.51.100.${width === 320 ? 50 : 51}` },
       })).status()).toBe(201)
@@ -185,7 +185,7 @@ for (const language of [
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
         }
 
-        await page.goto('/register')
+        await page.goto('/games/register')
         await expect(page.locator('html')).toHaveAttribute('lang', language.lang)
         await page.getByLabel(language.email).fill(credentials.email)
         await page.getByLabel(language.registerPassword).fill(credentials.password)
@@ -194,7 +194,7 @@ for (const language of [
         await expect(page.getByRole('alert')).toContainText(language.duplicate)
         await fits()
 
-        await page.goto('/login')
+        await page.goto('/games/login')
         await page.getByLabel(language.email).fill(credentials.email)
         await page.getByLabel(language.password).fill(credentials.password)
         await fits()

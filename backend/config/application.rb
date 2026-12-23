@@ -25,6 +25,8 @@ module Backend
     config.i18n.available_locales = %i[en es]
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
+    # The URL prefix the app is mounted under; see config.ru.
+    config.relative_url_root = "/games"
     # New rounds start from a random board; tests may turn this off.
     config.x.scramble_boards = true
     config.exceptions_app = lambda do |env|

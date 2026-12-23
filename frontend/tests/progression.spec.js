@@ -45,7 +45,7 @@ async function solveBoard(page, language) {
 }
 
 async function signIn(page, player, language) {
-  await page.goto('/login')
+  await page.goto('/games/login')
   await page.getByLabel(language.email).fill(player.email)
   await page.getByLabel(language.password).fill(player.password)
   await page.getByRole('button', { name: language.signIn }).click()
@@ -70,7 +70,7 @@ for (const language of languages) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(language.width)
       }
 
-      await page.goto('/register')
+      await page.goto('/games/register')
       await page.getByLabel(language.email).fill(player.email)
       await page.getByLabel(language.registerPassword).fill(player.password)
       await page.getByLabel(language.nickname).fill(player.nickname)

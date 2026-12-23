@@ -67,7 +67,7 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
       raise "private failure details" if calls == 1
       user
     end
-    JwtToken.stub(:user, lookup) { get "/games", headers: { "Accept" => "text/html" } }
+    JwtToken.stub(:user, lookup) { get "/", headers: { "Accept" => "text/html" } }
     assert_response :internal_server_error
     assert_select "html[lang=es]"
     assert_select "h1", "Algo salió mal."

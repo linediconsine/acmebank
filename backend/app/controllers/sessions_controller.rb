@@ -12,6 +12,7 @@ class SessionsController < ApplicationController
       reset_session
       cookies[:hanoi_token] = {
         value: JwtToken.issue(user),
+        path: cookie_path,
         httponly: true,
         secure: secure_cookie?,
         same_site: :strict,
@@ -25,7 +26,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    cookies.delete(:hanoi_token, secure: secure_cookie?, same_site: :strict)
+    cookies.delete(:hanoi_token, path: cookie_path, secure: secure_cookie?, same_site: :strict)
     reset_session
     redirect_to login_path, flash: { notice_key: "sessions.signed_out" }
   end
@@ -34,6 +35,11 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  # Keeps the sign-in token from being sent to other apps on the same domain.
+  def cookie_path
+    request.script_name.presence || "/"
+  end
 
   def secure_cookie?
     Rails.env.production? && ENV.fetch("RAILS_FORCE_SSL", "true") == "true"

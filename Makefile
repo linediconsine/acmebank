@@ -14,9 +14,9 @@ test: ## Run all checks: Rails, React, lint, build and Playwright
 dev: ## Start backend and frontend with hot reload
 	@echo "Launching BOTH servers:"
 	@echo "  backend  (Rails) on port $${PORT:-3000}"
-	@echo "  frontend (Vite)  on http://localhost:5173"
+	@echo "  frontend (Vite)  on http://localhost:5173/games"
 	@echo ""
-	@echo "Open http://localhost:5173 in your browser. Press Ctrl-C to stop both."
+	@echo "Open http://localhost:5173/games in your browser. Press Ctrl-C to stop both."
 	@echo ""
 	@bin/dev
 

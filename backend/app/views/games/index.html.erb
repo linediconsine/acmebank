@@ -9,7 +9,7 @@
       <p><%= t("games.instructions") %></p>
     </div>
     <div class="game-account">
-      <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
+      <img class="brand-logo" src="<%= asset_path("/acme-bank-logo.png") %>" alt="Acme Bank" width="1298" height="380">
       <%# Phones have this button on the Settings page instead. %>
       <%= render "shared/logout_button", visibility: "wide-screen-only" %>
     </div>

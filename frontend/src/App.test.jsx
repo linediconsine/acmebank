@@ -22,7 +22,7 @@ test('loads and presents the authenticated game', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Loading your game')
   expect(await screen.findByRole('region', { name: 'Tower of Hanoi game' })).toBeVisible()
   expect(screen.getByRole('button', { name: /Start, Rod A, bottom to top: 3, 2, 1/ })).toBeVisible()
-  expect(fetch).toHaveBeenCalledWith('/api/now', expect.objectContaining({
+  expect(fetch).toHaveBeenCalledWith('/games/api/now', expect.objectContaining({
     signal: expect.any(AbortSignal),
   }))
 })

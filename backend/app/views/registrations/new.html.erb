@@ -1,7 +1,7 @@
 <% content_for :title, t("registrations.title") %>
 <main class="panel auth-panel">
   <div class="auth-brand">
-    <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
+    <img class="brand-logo" src="<%= asset_path("/acme-bank-logo.png") %>" alt="Acme Bank" width="1298" height="380">
   </div>
   <h1><%= t("registrations.title") %></h1>
   <% if flash[:alert] %>

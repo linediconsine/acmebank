@@ -7,7 +7,7 @@ function railsServer({ port, database, setup, env = {} }) {
   return {
     command: `bin/rails ${setup} && bin/rails server -b 127.0.0.1 -p ${port} --pid tmp/pids/playwright-${port}.pid`,
     cwd: '../backend',
-    url: `http://127.0.0.1:${port}/health`,
+    url: `http://127.0.0.1:${port}/games/health`,
     reuseExistingServer: false,
     timeout: 120_000,
     env: {

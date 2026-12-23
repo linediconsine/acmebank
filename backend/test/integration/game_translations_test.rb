@@ -9,7 +9,7 @@ class GameTranslationsTest < ActionDispatch::IntegrationTest
   end
 
   test "game bootstrap follows the resolved language" do
-    get "/games", headers: { "Accept-Language" => "en" }
+    get "/", headers: { "Accept-Language" => "en" }
     assert_response :success
     root = css_select("#game-root").first
     assert_equal "es", root["data-locale"]
@@ -19,7 +19,7 @@ class GameTranslationsTest < ActionDispatch::IntegrationTest
   test "game translation values are escaped in HTML attributes" do
     original = I18n.t("game_ui.invalid_move", locale: :es)
     I18n.backend.store_translations(:es, game_ui: { invalid_move: '"><script>alert(1)</script>' })
-    get "/games"
+    get "/"
     assert_select "#game-root script", count: 0
     root = css_select("#game-root").first
     assert_equal '"><script>alert(1)</script>', JSON.parse(root["data-translations"])["invalid_move"]

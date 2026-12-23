@@ -8,17 +8,17 @@ let authorization
 
 async function registerAndSignIn(browser, request, baseURL, extraHTTPHeaders = {}) {
   const credentials = newPlayer('board')
-  const registration = await request.post('/api/register', { data: credentials, headers: extraHTTPHeaders })
+  const registration = await request.post('/games/api/register', { data: credentials, headers: extraHTTPHeaders })
   expect(registration.status()).toBe(201)
-  const apiLogin = await request.post('/api/login', { data: credentials, headers: extraHTTPHeaders })
+  const apiLogin = await request.post('/games/api/login', { data: credentials, headers: extraHTTPHeaders })
   expect(apiLogin.status()).toBe(200)
   const context = await browser.newContext({ baseURL, extraHTTPHeaders })
   const page = await context.newPage()
-  await page.goto('/login')
+  await page.goto('/games/login')
   await page.getByLabel('Email (required)').fill(credentials.email)
   await page.getByLabel('Password (required)').fill(credentials.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/\/games$/)
+  await expect(page).toHaveURL(/\/games\/?$/)
   const state = await context.storageState()
   await context.close()
   return { state, authorization: `Bearer ${(await apiLogin.json()).token}` }
@@ -34,7 +34,7 @@ async function openGame(page, board, player = { state: authState, authorization 
   // Keep this suite's requests separate from the API tests' per-IP rate limit.
   await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '198.51.100.1' })
   await page.context().addCookies(player.state.cookies)
-  const reset = await page.request.post('/api/newGame', { headers: { Authorization: player.authorization } })
+  const reset = await page.request.post('/games/api/newGame', { headers: { Authorization: player.authorization } })
   expect(reset.status()).toBe(201)
   if (board) await page.route('**/api/now', (route) => route.fulfill({ json: board }))
   await page.goto('/games')
@@ -44,7 +44,7 @@ async function openGame(page, board, player = { state: authState, authorization 
 test('sign-in and registration show the bank branding on desktop and mobile', async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(viewport)
-    for (const [path, button] of [['/login', 'Sign in'], ['/register', 'Create account']]) {
+    for (const [path, button] of [['/games/login', 'Sign in'], ['/games/register', 'Create account']]) {
       await page.goto(path)
       const logo = page.getByRole('img', { name: 'Acme Bank' })
       await expect(logo).toBeVisible()
@@ -73,7 +73,7 @@ test('phones centre the logo, titles and menu', async ({ page }) => {
     expect(await offCentre(selector), selector).toBeLessThanOrEqual(2)
   }
   await page.context().clearCookies()
-  await page.goto('/login')
+  await page.goto('/games/login')
   for (const selector of ['.brand-logo', 'h1']) {
     expect(await offCentre(selector), `sign-in ${selector}`).toBeLessThanOrEqual(2)
   }
@@ -99,7 +99,7 @@ test('Log out is beside the logo on wide screens and on Settings on phones, and 
   await logout.click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toHaveText('You have signed out.')
-  expect((await page.request.get('/api/now')).status()).toBe(401)
+  expect((await page.request.get('/games/api/now')).status()).toBe(401)
 })
 
 test('Log out redirects through the Vite development proxy', async ({ page, baseURL }) => {
@@ -117,9 +117,9 @@ test('Log out redirects through the Vite development proxy', async ({ page, base
     await page.context().addCookies(authState.cookies)
     await page.goto(`${proxyURL}/games`)
     await page.getByRole('button', { name: 'Log out' }).click()
-    await expect(page).toHaveURL(`${proxyURL}/login`)
+    await expect(page).toHaveURL(`${proxyURL}/games/login`)
     await expect(page.getByRole('status')).toHaveText('You have signed out.')
-    expect((await page.request.get(`${proxyURL}/api/now`)).status()).toBe(401)
+    expect((await page.request.get(`${proxyURL}/games/api/now`)).status()).toBe(401)
   } finally {
     if (server) await server.close()
     if (previousBackend === undefined) delete process.env.VITE_BACKEND_URL

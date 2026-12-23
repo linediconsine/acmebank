@@ -14,7 +14,7 @@ function App() {
     async function loadGame() {
       try {
         // Same-origin requests send the HttpOnly login cookie automatically.
-        const response = await fetch('/api/now', { signal: controller.signal })
+        const response = await fetch('/games/api/now', { signal: controller.signal })
         if (response.status === 401) return setMessage(t('session_expired'))
         if (!response.ok) return setMessage(t('load_request_failed', { status: response.status }))
         setGame(await response.json())

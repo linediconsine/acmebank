@@ -10,7 +10,7 @@ function useLeaderboardPage(page, attempt) {
 
     async function load() {
       try {
-        const response = await fetch(`/api/leaderboard?page=${page}`, { signal: controller.signal })
+        const response = await fetch(`/games/api/leaderboard?page=${page}`, { signal: controller.signal })
         if (!response.ok) throw new Error(`Request failed: ${response.status}`)
         setResult({ data: await response.json(), failed: false })
       } catch (error) {

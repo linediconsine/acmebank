@@ -38,7 +38,7 @@ export default function HanoiBoard({ game, onGameChange }) {
   async function refreshAfterFailure(network, action = 'move') {
     const messageKey = `${action}_${network ? 'network' : 'failed'}`
     try {
-      const response = await fetch('/api/now')
+      const response = await fetch('/games/api/now')
       if (response.status === 401) {
         setMessage(t('session_expired'))
         return false
@@ -70,7 +70,7 @@ export default function HanoiBoard({ game, onGameChange }) {
     let updated
     try {
       const disk = game.rods[source].at(-1)
-      response = await fetch(`/api/move/${disk}-to-${destination}`, {
+      response = await fetch(`/games/api/move/${disk}-to-${destination}`, {
         method: 'POST',
         headers: { 'X-CSRF-Token': token },
       })
@@ -118,7 +118,7 @@ export default function HanoiBoard({ game, onGameChange }) {
     setMessage('')
 
     try {
-      const response = await fetch('/api/solve')
+      const response = await fetch('/games/api/solve')
       if (response.status === 401) {
         setMessage(t('session_expired'))
         return
@@ -191,13 +191,13 @@ export default function HanoiBoard({ game, onGameChange }) {
 
   function restart() {
     if (busy.current || !window.confirm(t('restart_confirm'))) return
-    replaceBoard('/api/newGame', 'restart', 'restarted')
+    replaceBoard('/games/api/newGame', 'restart', 'restarted')
   }
 
   // Sending the round makes a repeated request harmless.
   function continueGame() {
     if (busy.current) return
-    replaceBoard(`/api/continue/${game.round}`, 'continue', 'continued',
+    replaceBoard(`/games/api/continue/${game.round}`, 'continue', 'continued',
       (newGame) => withViewTransition(() => onGameChange(newGame)))
   }
 
