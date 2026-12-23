@@ -1,0 +1,53 @@
+services:
+  app:
+    build:
+      context: .
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-acmebank}:${POSTGRES_PASSWORD:-acmebank}@db:5432/${POSTGRES_DB:-acmebank}"
+      HANOI_DISKS: "${HANOI_DISKS:-3}"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      RACK_ATTACK_API_LIMIT: "${RACK_ATTACK_API_LIMIT:-120}"
+      RACK_ATTACK_AUTHENTICATION_LIMIT: "${RACK_ATTACK_AUTHENTICATION_LIMIT:-20}"
+      RAILS_FORCE_SSL: "${RAILS_FORCE_SSL:-false}"
+      RAILS_SERVE_STATIC_FILES: "${RAILS_SERVE_STATIC_FILES:-true}"
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:-}"
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - acmebank-secrets:/rails/storage
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - ruby
+        - -rnet/http
+        - -e
+        - "Net::HTTP.get_response(URI('http://127.0.0.1:3000/health')).value"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-acmebank}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-acmebank}"
+      POSTGRES_USER: "${POSTGRES_USER:-acmebank}"
+    volumes:
+      - acmebank-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-acmebank} -d ${POSTGRES_DB:-acmebank}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  acmebank-postgres:
+  acmebank-secrets:

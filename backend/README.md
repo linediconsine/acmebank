@@ -50,9 +50,14 @@ const board = await response.json();
 
 Set `JWT_SECRET` to a unique random secret of at least 32 bytes and set
 Rails' `SECRET_KEY_BASE` securely. Neither belongs in source control. Serve
-HTTPS and set `DATABASE_PATH` to an SQLite database on persistent storage.
-The app enforces HTTPS in production; configure trusted proxy handling if
-TLS terminates upstream.
+HTTPS and set `DATABASE_URL` to a PostgreSQL database on persistent storage.
+The app enforces HTTPS in production by default; set `RAILS_FORCE_SSL=false`
+only for a local HTTP environment. Set `RAILS_SERVE_STATIC_FILES=true` when
+Rails must serve the built frontend without an upstream static-file server.
+Configure trusted proxy handling if TLS terminates upstream.
+Rack::Attack defaults to 120 API requests and 20 authentication requests per IP
+per minute. Override these with `RACK_ATTACK_API_LIMIT` and
+`RACK_ATTACK_AUTHENTICATION_LIMIT` only where the deployment requires it.
 
 Tokens expire after 30 minutes. There is no token revocation or password
 reset; a copied token remains valid until expiry. Rate limits use an

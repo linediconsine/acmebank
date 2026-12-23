@@ -1,9 +1,39 @@
 # Acme Bank Hanoi
 
 A Rails [backend](backend/README.md) with a React [frontend](frontend/README.md).
+See the [initial 50,000-user capacity analysis](docs/CAPACITY_50000_USERS.md)
+for scale assumptions, architecture requirements, and validation work.
+
+## Docker Compose
+
+Docker Compose is the simplest way to run the complete project. It builds the
+React frontend, serves it through Rails, prepares PostgreSQL, and persists
+game data in the `acmebank-postgres` volume.
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:3000`. Stop the app with Ctrl-C, or run
+`docker compose down`. To also remove saved accounts and games, use
+`docker compose down --volumes`.
+
+Optional settings can be supplied when starting Compose:
+
+```sh
+PORT=8080 HANOI_DISKS=4 docker compose up --build
+```
+
+The Compose setup disables Rails HTTPS enforcement for local HTTP only and
+generates local signing secrets in the persistent volume. For deployment, set
+`JWT_SECRET`, `SECRET_KEY_BASE`, `POSTGRES_PASSWORD`, and
+`RAILS_FORCE_SSL=true` explicitly, then terminate TLS upstream.
+
+## Local development
+
 You need Ruby (see `backend/.ruby-version`) and Node.js 22.12+.
 
-## Dev mode
+### Dev mode
 
 ```sh
 make dev
@@ -14,7 +44,7 @@ Launches **both** the backend (Rails) and the frontend (Vite). Open
 instantly, without a build. Stop any running Rails or Vite server first, and
 press Ctrl-C to stop both.
 
-## Build mode
+### Build mode
 
 ```sh
 make build:vite

@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+storage_directory="${RAILS_STORAGE_DIRECTORY:-/rails/storage}"
+mkdir -p "$storage_directory"
+
+secret_from_file() {
+  name="$1"
+  path="$storage_directory/.$name"
+
+  if [ ! -s "$path" ]; then
+    umask 077
+    temporary_path="$path.$$"
+    ruby -rsecurerandom -e 'print SecureRandom.hex(64)' > "$temporary_path"
+    mv "$temporary_path" "$path"
+  fi
+
+  cat "$path"
+}
+
+if [ -z "${SECRET_KEY_BASE:-}" ]; then
+  SECRET_KEY_BASE="$(secret_from_file secret_key_base)"
+  export SECRET_KEY_BASE
+fi
+
+if [ -z "${JWT_SECRET:-}" ]; then
+  JWT_SECRET="$(secret_from_file jwt_secret)"
+  export JWT_SECRET
+fi
+
+if [ "${1:-}" = "bundle" ]; then
+  bundle exec rails db:prepare
+fi
+
+exec "$@"

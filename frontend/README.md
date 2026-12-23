@@ -53,6 +53,18 @@ not used. See the [backend deployment notes](../backend/README.md).
 
 Run `npm run lint` to check the frontend.
 
+## Component tests
+
+Run the black-box component behavior tests with:
+
+```sh
+npm test
+```
+
+These tests use Vitest, jsdom, and Testing Library. They interact through
+accessible names, keyboard and pointer events, visible state, and mocked HTTP
+responses rather than component internals.
+
 ## Visual snapshots
 
 Run `npm run build` followed by `npx playwright test tests/snapshots.spec.js`
