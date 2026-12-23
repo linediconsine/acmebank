@@ -1,0 +1,3 @@
+- I use copilot Claude and Fusion model for help on coding
+- I use claude for prepare questions and review documentations
+- I use open spec for organize my sessions when complexity require it

@@ -6,6 +6,7 @@ class BrowserRegistrationTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "/register", text: "Create an account"
     get "/register"
     assert_response :success
+    assert_select 'main img[src="/acme-bank-logo.png"][alt="Acme Bank"]'
     assert_select "input[type=email][autocomplete=username][required]"
     assert_select "input[type=password][autocomplete=new-password][required]"
 

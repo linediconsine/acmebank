@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Board from './Board'
+import GameControls from './GameControls'
 
 const ANIMATION_MS = 450
 
@@ -17,7 +18,7 @@ export default function HanoiBoard({ game, onGameChange }) {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  async function refreshAfterFailure(reason) {
+  async function refreshAfterFailure(reason, action = 'move') {
     try {
       const response = await fetch('/api/now')
       if (response.status === 401) {
@@ -26,7 +27,7 @@ export default function HanoiBoard({ game, onGameChange }) {
       }
       if (!response.ok) throw new Error(`Request failed: ${response.status}`)
       onGameChange(await response.json())
-      setMessage(`${reason} The move outcome was uncertain; the board has been refreshed.`)
+      setMessage(`${reason} The ${action} outcome was uncertain; the board has been refreshed.`)
       return true
     } catch {
       setMessage(`${reason} Could not refresh the game. Reload the page before playing again.`)
@@ -131,6 +132,45 @@ export default function HanoiBoard({ game, onGameChange }) {
     }
   }
 
+  async function restart() {
+    if (busy.current || !window.confirm('Restart this game? Your current progress will be lost.')) return
+    busy.current = true
+    setLocked(true)
+    setSelected(null)
+    setMessage('')
+
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    if (!token) {
+      setMessage('Could not restart the game: missing security token. Reload the page.')
+      busy.current = false
+      setLocked(false)
+      return
+    }
+
+    try {
+      const response = await fetch('/api/newGame', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': token },
+      })
+      if (response.status === 401) {
+        setMessage('Session expired. Reload the page to sign in.')
+        return
+      }
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+      onGameChange(await response.json())
+      setMessage('Game restarted.')
+      busy.current = false
+      setLocked(false)
+    } catch (error) {
+      const reason = error instanceof TypeError ? 'Network error.' : 'Restart request failed.'
+      const refreshed = await refreshAfterFailure(reason, 'restart')
+      if (refreshed) {
+        busy.current = false
+        setLocked(false)
+      }
+    }
+  }
+
   function activateColumn(rod) {
     if (busy.current) return
     if (!selected) {
@@ -150,11 +190,14 @@ export default function HanoiBoard({ game, onGameChange }) {
 
   return (
     <div className="hanoi-game">
-      <Notification message={message} />
-      <Board game={game} selected={selected} locked={locked} animation={animation} onClickHandler={activateColumn} />
-      <button type="button" className="hanoi-solve" onClick={solve} disabled={locked || game.complete}>
-        Solve
-      </button>
+      <GameControls game={game} locked={locked} onSolve={solve} onRestart={restart} />
+      <div className="hanoi-play-area">
+        <Board game={game} selected={selected} locked={locked} animation={animation} onClickHandler={activateColumn} />
+        <div className="hanoi-feedback">
+          <Notification message={message} />
+          <p className="hanoi-hint">Tap a rod to pick up its top disk, then tap where it goes. Solve plays the next best move.</p>
+        </div>
+      </div>
     </div>
   )
 }

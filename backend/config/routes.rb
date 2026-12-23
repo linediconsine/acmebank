@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   get "api/now", to: "api/games#show"
   get "login", to: "sessions#new"
   post "login", to: "sessions#create"
+  post "logout", to: "sessions#destroy"
   get "register", to: "registrations#new"
   post "register", to: "registrations#create"
   get "games", to: "games#index"

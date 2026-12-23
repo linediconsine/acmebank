@@ -24,6 +24,12 @@ class SessionsController < ApplicationController
     end
   end
 
+  def destroy
+    cookies.delete(:hanoi_token, secure: Rails.env.production?, same_site: :strict)
+    reset_session
+    redirect_to login_path, notice: "You have signed out."
+  end
+
   def welcome
   end
 end

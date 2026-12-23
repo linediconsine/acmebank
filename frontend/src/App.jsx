@@ -25,13 +25,10 @@ function App() {
     return () => controller.abort()
   }, [])
 
-  if (!game) return <p className="game-status">{message}</p>
+  if (!game) return <p className="game-status" role="status">{message}</p>
 
   return (
-    <section>
-      <p>
-        Disks: {game.disk_count} · Moves: {game.move_count} · {game.complete ? 'Complete' : 'In progress'}
-      </p>
+    <section className="game-session" aria-label="Tower of Hanoi game">
       <HanoiBoard game={game} onGameChange={setGame} />
     </section>
   )
