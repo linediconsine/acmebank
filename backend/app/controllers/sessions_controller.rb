@@ -13,7 +13,7 @@ class SessionsController < ApplicationController
       cookies[:hanoi_token] = {
         value: JwtToken.issue(user),
         httponly: true,
-        secure: Rails.env.production?,
+        secure: secure_cookie?,
         same_site: :strict,
         expires: JwtToken::LIFETIME.from_now
       }
@@ -25,11 +25,17 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    cookies.delete(:hanoi_token, secure: Rails.env.production?, same_site: :strict)
+    cookies.delete(:hanoi_token, secure: secure_cookie?, same_site: :strict)
     reset_session
     redirect_to login_path, notice: "You have signed out."
   end
 
   def welcome
+  end
+
+  private
+
+  def secure_cookie?
+    Rails.env.production? && ENV.fetch("RAILS_FORCE_SSL", "true") == "true"
   end
 end

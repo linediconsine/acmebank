@@ -1,13 +1,15 @@
 import { defineConfig } from '@playwright/test'
 
+const baseURL = process.env.PLAYWRIGHT_BASE_URL
+
 export default defineConfig({
   testDir: './tests',
   snapshotPathTemplate: '{testDir}/Snapshots/{arg}-{platform}{ext}',
   workers: 1,
   use: {
-    baseURL: 'http://127.0.0.1:3217',
+    baseURL: baseURL || 'http://127.0.0.1:3217',
   },
-  webServer: {
+  webServer: baseURL ? undefined : {
     command: 'bin/rails db:prepare && bin/rails server -b 127.0.0.1 -p 3217 --pid tmp/pids/playwright-server.pid',
     cwd: '../backend',
     url: 'http://127.0.0.1:3217/health',
