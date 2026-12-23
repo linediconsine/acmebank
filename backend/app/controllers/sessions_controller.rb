@@ -1,0 +1,29 @@
+class SessionsController < ApplicationController
+  before_action :require_browser_login, only: :welcome
+
+  def new
+  end
+
+  def create
+    email = params[:email]
+    password = params[:password]
+    user = User.authenticate_by(email: email, password: password) if email.is_a?(String) && password.is_a?(String)
+    if user
+      reset_session
+      cookies[:hanoi_token] = {
+        value: JwtToken.issue(user),
+        httponly: true,
+        secure: Rails.env.production?,
+        same_site: :strict,
+        expires: JwtToken::LIFETIME.from_now
+      }
+      redirect_to games_path
+    else
+      flash.now[:alert] = "Invalid email or password"
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def welcome
+  end
+end

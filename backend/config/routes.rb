@@ -1,0 +1,16 @@
+Rails.application.routes.draw do
+  post "api/register", to: "api/registrations#create"
+  post "api/login", to: "api/sessions#create"
+  post "api/newGame", to: "api/games#create"
+  post "api/move/:move", to: "api/games#move"
+  get "api/solve", to: "api/games#solve"
+  get "api/now", to: "api/games#show"
+  get "login", to: "sessions#new"
+  post "login", to: "sessions#create"
+  get "register", to: "registrations#new"
+  post "register", to: "registrations#create"
+  get "games", to: "games#index"
+  get "welcome", to: "sessions#welcome"
+  root "sessions#new"
+  get "health", to: "rails/health#show"
+end

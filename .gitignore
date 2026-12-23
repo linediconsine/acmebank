@@ -1,1 +1,12 @@
 assignment/**
+/backend/config/master.key
+/backend/config/credentials/*.key
+/backend/log/*
+!/backend/log/.keep
+/backend/tmp/*
+!/backend/tmp/.keep
+/backend/storage/*
+!/backend/storage/.keep
+/backend/.bundle
+/backend/public/assets
+/backend/public/frontend/
