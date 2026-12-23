@@ -79,7 +79,9 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.75rem;
+  margin-inline-start: auto;
 }
 
 .panel .logout-form button {
@@ -91,6 +93,8 @@ body {
 }
 
 .panel .logout-form button:hover { background: #e3eeea; }
+
+.phone-only { display: none; }
 
 .app-navigation {
   display: flex;
@@ -129,10 +133,11 @@ body {
 
 .leaderboard-panel { max-inline-size: 40rem; }
 
-/* The logo has a white background, so keep it on white surfaces. */
+/* The logo has a white background, so keep it on white surfaces.
+   It needs this width for the tagline inside the image to be readable. */
 .brand-logo {
-  inline-size: 12rem;
-  max-inline-size: 100%;
+  margin: 0 auto;
+  max-width: 280px;
   block-size: auto;
 }
 
@@ -142,7 +147,7 @@ body {
   padding-block-end: 1rem;
   border-block-end: 1px solid #dce5e2;
 }
-.auth-brand .brand-logo { display: block; }
+.auth-brand .brand-logo { display: block; margin-inline-start: auto; }
 
 .field { margin-block-end: 1rem; }
 label { display: block; margin-block-end: 0.3rem; font-weight: 600; color: var(--deep-navy); }
@@ -184,13 +189,24 @@ a { color: var(--deep-navy); font-weight: 700; }
 .error { color: #9b2525; }
 
 @media (max-width: 640px) {
-  .brand-logo { inline-size: 10rem; }
-  .game-account .brand-logo { inline-size: 8rem; }
   .panel { margin: 0.75rem; padding: 1rem; border-radius: 1rem; }
+  .wide-screen-only { display: none; }
+  .phone-only {
+    display: block;
+    margin-block-start: 1.5rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid #dce5e2;
+  }
+  .panel .phone-only button { inline-size: 100%; }
+  /* Centre the logo, page titles and menu. Full rows give them room to centre in. */
+  .panel h1, .panel .page-heading, .auth-panel > p { text-align: center; }
+  .panel .page-heading > * { flex-basis: 100%; }
+  .game-account, .app-navigation { justify-content: center; }
+  .auth-brand .brand-logo { margin-inline: auto; }
 }
 
 @media (max-height: 500px) {
-  .brand-logo { inline-size: 9rem; }
+  .brand-logo { inline-size: 16rem; }
   .panel { margin-block: 0.5rem; padding-block: 0.5rem; }
   .panel .page-heading { margin-block-end: 0.5rem; padding-block-end: 0.5rem; }
   .panel .page-heading p { display: none; }

@@ -56,16 +56,47 @@ test('sign-in and registration show the bank branding on desktop and mobile', as
   }
 })
 
-test('Log out appears beside the logo and ends the browser session', async ({ page }) => {
+test('phones centre the logo, titles and menu', async ({ page }) => {
   await openGame(page)
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }]) {
-    await page.setViewportSize(viewport)
-    const logo = await page.getByRole('img', { name: 'Acme Bank' }).boundingBox()
-    const logout = await page.getByRole('button', { name: 'Log out' }).boundingBox()
-    expect(logo.x + logo.width).toBeLessThanOrEqual(logout.x)
-    expect(logout.x + logout.width).toBeLessThanOrEqual(viewport.width)
+  // Wide enough that anything left or right aligned is visibly off centre.
+  await page.setViewportSize({ width: 600, height: 900 })
+  // Measures the content itself, since a heading's box spans the whole row.
+  const offCentre = (selector) => page.locator(selector).evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const content = element.matches('img') ? element.getBoundingClientRect() : range.getBoundingClientRect()
+    const panel = element.closest('.panel').getBoundingClientRect()
+    return Math.abs((content.left + content.right) / 2 - (panel.left + panel.right) / 2)
+  })
+
+  for (const selector of ['.brand-logo', 'h1', '.app-navigation']) {
+    expect(await offCentre(selector), selector).toBeLessThanOrEqual(2)
   }
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.context().clearCookies()
+  await page.goto('/login')
+  for (const selector of ['.brand-logo', 'h1']) {
+    expect(await offCentre(selector), `sign-in ${selector}`).toBeLessThanOrEqual(2)
+  }
+})
+
+test('Log out is beside the logo on wide screens and on Settings on phones, and ends the session', async ({ page }) => {
+  await openGame(page)
+  const logout = page.getByRole('button', { name: 'Log out' })
+  const logo = page.getByRole('img', { name: 'Acme Bank' })
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const desktopLogo = await logo.boundingBox()
+  expect(desktopLogo.x + desktopLogo.width).toBeLessThanOrEqual((await logout.boundingBox()).x)
+
+  // A wide phone, where there is room for the logo to be visibly off centre.
+  await page.setViewportSize({ width: 600, height: 900 })
+  await expect(logout).toBeHidden()
+  const panel = await page.locator('.games-panel').boundingBox()
+  const phoneLogo = await logo.boundingBox()
+  expect(Math.abs((phoneLogo.x + phoneLogo.width / 2) - (panel.x + panel.width / 2))).toBeLessThanOrEqual(2)
+
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await logout.click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toHaveText('You have signed out.')
   expect((await page.request.get('/api/now')).status()).toBe(401)

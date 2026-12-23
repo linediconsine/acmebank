@@ -39,4 +39,6 @@
     <p class="hint" id="visibility-hint"><%= t("leaderboard.disclosure") %></p>
     <%= form.button t("settings.save_profile"), type: "submit" %>
   <% end %>
+
+  <%= render "shared/logout_button", visibility: "phone-only" %>
 </main>

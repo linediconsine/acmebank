@@ -10,7 +10,8 @@
     </div>
     <div class="game-account">
       <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
-      <%= button_to t("games.logout"), logout_path, method: :post, class: "logout-button", form_class: "logout-form" %>
+      <%# Phones have this button on the Settings page instead. %>
+      <%= render "shared/logout_button", visibility: "wide-screen-only" %>
     </div>
   </div>
   <%= render "shared/navigation", current: :game %>
