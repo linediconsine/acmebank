@@ -28,7 +28,7 @@ test('shows the game state and exposes the two actions', async () => {
   expect(onRestart).toHaveBeenCalledOnce()
 })
 
-test('disables solving a completed game while keeping restart available', () => {
+test('disables solving and restarting a completed game', () => {
   render(
     <GameControls
       game={game({ complete: true })}
@@ -40,7 +40,7 @@ test('disables solving a completed game while keeping restart available', () => 
 
   expect(screen.getByText('Complete')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Solve' })).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Restart Game' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Restart Game' })).toBeDisabled()
 })
 
 test('disables both actions while the game is busy', () => {

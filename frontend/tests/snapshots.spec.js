@@ -1,14 +1,11 @@
-import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { newPlayer } from './players'
 import { videoOptions } from './video'
 
 let storageState
 
 test.beforeAll(async ({ browser, playwright, baseURL }) => {
-  const credentials = {
-    email: `snapshots-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
+  const credentials = newPlayer('snapshots')
   const request = await playwright.request.newContext({ baseURL })
   expect((await request.post('/api/register', { data: credentials })).status()).toBe(201)
   await request.dispose()

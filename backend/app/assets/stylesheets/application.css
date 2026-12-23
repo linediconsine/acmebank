@@ -117,9 +117,17 @@ body {
 }
 
 .language-options legend { font-weight: 700; color: var(--deep-navy); }
-.language-options div { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; }
-.language-options input { inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
-.language-options label { margin: 0; }
+
+/* A radio button or checkbox with its label beside it. */
+.choice { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; }
+.choice input { flex: none; inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
+.choice label { margin: 0; }
+
+.hint { margin: 0 0 0.3rem; font-size: 0.875rem; }
+
+.settings-panel h2 { margin: 1.5rem 0 0.75rem; font-size: 1.25rem; color: var(--deep-navy); }
+
+.leaderboard-panel { max-inline-size: 40rem; }
 
 /* The logo has a white background, so keep it on white surfaces. */
 .brand-logo {

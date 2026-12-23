@@ -1,11 +1,11 @@
-import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { newPlayer } from './players'
 import { videoOptions } from './video'
 
 test('language settings work on a phone through the development proxy', async ({ page, request, baseURL }) => {
-  const credentials = { email: `settings-${randomUUID()}@example.test`, password: 'a secure test password' }
+  const credentials = newPlayer('settings')
   expect((await request.post('/api/register', {
     data: credentials,
     headers: { 'X-Forwarded-For': '198.51.100.39' },
@@ -30,7 +30,7 @@ test('language settings work on a phone through the development proxy', async ({
     await page.getByRole('button', { name: 'Sign in' }).click()
     await page.getByRole('link', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: 'Español' }).check()
-    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByRole('status')).toHaveText('Idioma guardado.')
     await expect(page.getByRole('radio', { name: 'Español' })).toBeChecked()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
@@ -41,7 +41,7 @@ test('language settings work on a phone through the development proxy', async ({
     await expect(page.getByRole('button', { name: 'Resolver' })).toBeVisible()
     await page.getByRole('link', { name: 'Configuración' }).click()
     await page.getByRole('radio', { name: 'English' }).check()
-    await page.getByRole('button', { name: 'Guardar' }).click()
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
     await expect(page.getByRole('status')).toHaveText('Language saved.')
     await page.getByRole('link', { name: 'Game' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
@@ -55,7 +55,7 @@ test('language settings work on a phone through the development proxy', async ({
 })
 
 test('browser detection and account choices persist across devices and sign-ins', async ({ browser, request, baseURL }, testInfo) => {
-  const credentials = { email: `devices-${randomUUID()}@example.test`, password: 'a secure test password' }
+  const credentials = newPlayer('devices')
   expect((await request.post('/api/register', {
     data: credentials,
     headers: { 'X-Forwarded-For': '198.51.100.40' },
@@ -72,7 +72,7 @@ test('browser detection and account choices persist across devices and sign-ins'
     await expect(first.getByRole('region', { name: 'Juego de las Torres de Hanói' })).toBeVisible()
     await first.getByRole('link', { name: 'Configuración' }).click()
     await first.getByRole('radio', { name: 'English' }).check()
-    await first.getByRole('button', { name: 'Guardar' }).click()
+    await first.getByRole('button', { name: 'Guardar', exact: true }).click()
     await expect(first.locator('html')).toHaveAttribute('lang', 'en')
     await first.reload()
     await expect(first.getByRole('radio', { name: 'English' })).toBeChecked()
@@ -89,7 +89,7 @@ test('browser detection and account choices persist across devices and sign-ins'
     await expect(second.getByRole('region', { name: 'Tower of Hanoi game' })).toBeVisible()
     await second.getByRole('link', { name: 'Settings' }).click()
     await second.getByRole('radio', { name: 'Español' }).check()
-    await second.getByRole('button', { name: 'Save' }).click()
+    await second.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(second.locator('html')).toHaveAttribute('lang', 'es')
     await second.reload()
     await expect(second.getByRole('radio', { name: 'Español' })).toBeChecked()
@@ -130,6 +130,7 @@ for (const language of [
     email: 'Email (required)',
     password: 'Password (required)',
     registerPassword: 'Password (required, at least 12 characters)',
+    nickname: 'Public nickname',
     signIn: 'Sign in',
     register: 'Create account',
     duplicate: 'Email has already been taken',
@@ -149,6 +150,7 @@ for (const language of [
     email: 'Correo electrónico (obligatorio)',
     password: 'Contraseña (obligatoria)',
     registerPassword: 'Contraseña (obligatoria, mínimo 12 caracteres)',
+    nickname: 'Apodo público',
     signIn: 'Iniciar sesión',
     register: 'Crear cuenta',
     duplicate: 'Correo electrónico ya está registrado',
@@ -165,7 +167,7 @@ for (const language of [
 ]) {
   for (const width of [320, 1440]) {
     test(`${language.lang} authentication, settings and game fit at ${width}px`, async ({ browser, request, baseURL }, testInfo) => {
-      const credentials = { email: `layout-${randomUUID()}@example.test`, password: 'a secure test password' }
+      const credentials = newPlayer('layout')
       expect((await request.post('/api/register', {
         data: credentials,
         headers: { 'X-Forwarded-For': `198.51.100.${width === 320 ? 50 : 51}` },
@@ -187,6 +189,7 @@ for (const language of [
         await expect(page.locator('html')).toHaveAttribute('lang', language.lang)
         await page.getByLabel(language.email).fill(credentials.email)
         await page.getByLabel(language.registerPassword).fill(credentials.password)
+        await page.getByLabel(language.nickname).fill(newPlayer('other').nickname)
         await page.getByRole('button', { name: language.register }).click()
         await expect(page.getByRole('alert')).toContainText(language.duplicate)
         await fits()
@@ -202,7 +205,7 @@ for (const language of [
         await page.keyboard.press('Space')
         await expect(option).toBeChecked()
         await fits()
-        await page.getByRole('button', { name: language.save }).click()
+        await page.getByRole('button', { name: language.save, exact: true }).click()
         await page.getByRole('link', { name: language.game, exact: true }).click()
         await fits()
         await expect(page.locator('.game-stat-status .game-stat-label')).toHaveText(`${language.status}:`)

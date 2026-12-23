@@ -1,0 +1,7 @@
+<% if Rails.env.development? && ENV["VITE_DEV_SERVER"] == "1" %>
+  <script type="module" src="/@vite/client"></script>
+  <script type="module" src="/src/main.jsx"></script>
+<% else %>
+  <link rel="stylesheet" href="/frontend/game.css">
+  <script type="module" src="/frontend/game.js"></script>
+<% end %>

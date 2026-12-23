@@ -15,15 +15,17 @@ class BrowserLocalizationTest < ActionDispatch::IntegrationTest
 
     get "/register", headers: @spanish
     assert_select "h1", "Crear una cuenta"
-    post "/register", params: { email: "invalid", password: "short" }, headers: @spanish
+    assert_select "#visibility-hint", /Tu apodo es público/
+    post "/register", params: { email: "invalid", password: "short", nickname: "x" }, headers: @spanish
     assert_response :unprocessable_entity
     assert_select "[role=alert]", /Correo electrónico no es válido/
     assert_select "[role=alert]", /Contraseña es demasiado corto/
+    assert_select "[role=alert]", /Apodo es demasiado corto/
     assert_no_match(/translation missing/i, response.body)
   end
 
   test "saved preference controls game shell and welcome page" do
-    user = User.create!(email: "spanish@example.com", password: "a secure password", language: "es")
+    user = create_user(email: "spanish@example.com", language: "es")
     cookies[:hanoi_token] = JwtToken.issue(user)
     get "/games", headers: { "Accept-Language" => "en" }
     assert_select "html[lang=es]"
@@ -37,21 +39,21 @@ class BrowserLocalizationTest < ActionDispatch::IntegrationTest
   end
 
   test "redirect notices use the language of their destination" do
-    user = User.create!(email: "logout@example.com", password: "a secure password", language: "en")
+    user = create_user(email: "logout@example.com", language: "en")
     cookies[:hanoi_token] = JwtToken.issue(user)
     post "/logout", headers: @spanish
     assert_redirected_to "/login"
     get "/login", headers: @spanish
     assert_select "[role=status]", "Cerraste sesión."
 
-    post "/register", params: { email: "new@example.com", password: "a secure password" }, headers: @spanish
+    post "/register", params: { email: "new@example.com", password: "a secure password", nickname: "Nueva" }, headers: @spanish
     assert_redirected_to "/login"
     get "/login", headers: @spanish
     assert_select "[role=status]", "Cuenta creada. Inicia sesión."
   end
 
   test "sign in and preference changes use the current account and sign out returns to browser language" do
-    User.create!(email: "switch@example.com", password: "a secure password", language: "en")
+    create_user(email: "switch@example.com", language: "en")
     post "/login", params: { email: "switch@example.com", password: "a secure password" }, headers: @spanish
     assert_redirected_to "/games"
     get "/games", headers: @spanish

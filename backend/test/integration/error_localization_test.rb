@@ -22,7 +22,7 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
   end
 
   test "missing browser page uses the signed-in user's preference" do
-    user = User.create!(email: "errors@example.com", password: "a secure password", language: "en")
+    user = create_user(email: "errors@example.com", language: "en")
     cookies[:hanoi_token] = JwtToken.issue(user)
     get "/missing-page", headers: { "Accept-Language" => "es-MX", "Accept" => "text/html" }
     assert_response :not_found
@@ -59,7 +59,7 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
   end
 
   test "server errors retain their status and do not expose exception details" do
-    user = User.create!(email: "failure@example.com", password: "a secure password", language: "es")
+    user = create_user(email: "failure@example.com", language: "es")
     cookies[:hanoi_token] = JwtToken.issue(user)
     calls = 0
     lookup = lambda do |_token|

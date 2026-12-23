@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import Board from './Board'
 import GameControls from './GameControls'
+import GameResults from './GameResults'
 import { useTranslation } from './translations'
 
 const ANIMATION_MS = 450
+
+function csrfToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.content
+}
 
 function Notification({ message }) {
   return <p className="hanoi-toast" role="status" aria-atomic="true">{message}</p>
@@ -17,8 +22,17 @@ export default function HanoiBoard({ game, onGameChange }) {
   const [animation, setAnimation] = useState(null)
   const busy = useRef(false)
   const timer = useRef(null)
+  const container = useRef(null)
+  const shownRound = useRef(game.round)
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // A new board replaces the button that was used, so move focus back to the game.
+  useEffect(() => {
+    if (shownRound.current === game.round) return
+    shownRound.current = game.round
+    container.current.focus()
+  }, [game.round])
 
   async function refreshAfterFailure(network, action = 'move') {
     const messageKey = `${action}_${network ? 'network' : 'failed'}`
@@ -43,7 +57,7 @@ export default function HanoiBoard({ game, onGameChange }) {
     setLocked(true)
     setSelected(null)
     setMessage('')
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    const token = csrfToken()
     if (!token) {
       setMessage(t('missing_move_token'))
       busy.current = false
@@ -134,23 +148,24 @@ export default function HanoiBoard({ game, onGameChange }) {
     }
   }
 
-  async function restart() {
-    if (busy.current || !window.confirm(t('restart_confirm'))) return
+  // Restart and continue both replace the whole board with a new one from the
+  // server. `action` picks the matching error messages.
+  async function replaceBoard(path, action, successMessage) {
     busy.current = true
     setLocked(true)
     setSelected(null)
     setMessage('')
 
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    const token = csrfToken()
     if (!token) {
-      setMessage(t('missing_restart_token'))
+      setMessage(t(`missing_${action}_token`))
       busy.current = false
       setLocked(false)
       return
     }
 
     try {
-      const response = await fetch('/api/newGame', {
+      const response = await fetch(path, {
         method: 'POST',
         headers: { 'X-CSRF-Token': token },
       })
@@ -160,16 +175,27 @@ export default function HanoiBoard({ game, onGameChange }) {
       }
       if (!response.ok) throw new Error(`Request failed: ${response.status}`)
       onGameChange(await response.json())
-      setMessage(t('restarted'))
+      setMessage(t(successMessage))
       busy.current = false
       setLocked(false)
     } catch (error) {
-      const refreshed = await refreshAfterFailure(error instanceof TypeError, 'restart')
+      const refreshed = await refreshAfterFailure(error instanceof TypeError, action)
       if (refreshed) {
         busy.current = false
         setLocked(false)
       }
     }
+  }
+
+  function restart() {
+    if (busy.current || !window.confirm(t('restart_confirm'))) return
+    replaceBoard('/api/newGame', 'restart', 'restarted')
+  }
+
+  // Sending the round makes a repeated request harmless.
+  function continueGame() {
+    if (busy.current) return
+    replaceBoard(`/api/continue/${game.round}`, 'continue', 'continued')
   }
 
   function activateColumn(rod) {
@@ -190,10 +216,11 @@ export default function HanoiBoard({ game, onGameChange }) {
   }
 
   return (
-    <div className="hanoi-game">
+    <div className="hanoi-game" ref={container} tabIndex={-1}>
+      {game.complete && <GameResults game={game} locked={locked} onContinue={continueGame} />}
       <GameControls game={game} locked={locked} onSolve={solve} onRestart={restart} />
       <div className="hanoi-play-area">
-        <Board game={game} selected={selected} locked={locked} animation={animation} onClickHandler={activateColumn} />
+        <Board game={game} selected={selected} locked={locked || game.complete} animation={animation} onClickHandler={activateColumn} />
         <div className="hanoi-feedback">
           <Notification message={message} />
           <p className="hanoi-hint">{t('hint')}</p>

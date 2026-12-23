@@ -2,11 +2,11 @@ require "test_helper"
 
 class GameMovesTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
-    @other = User.create!(email: "other@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
+    @other = create_user(email: "other@example.com")
     @headers = { "Authorization" => "Bearer #{JwtToken.issue(@user)}" }
-    @game = Game.start_for!(@user, 3)
-    Game.start_for!(@other, 2)
+    @game = start_game(@user, 3)
+    start_game(@other, 2)
   end
 
   test "legal moves persist and preserve other users' games" do

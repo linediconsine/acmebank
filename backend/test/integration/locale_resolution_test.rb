@@ -22,7 +22,7 @@ class LocaleResolutionTest < ActionDispatch::IntegrationTest
   end
 
   test "the saved account preference overrides the browser and is isolated between requests" do
-    user = User.create!(email: "locale@example.com", password: "a secure password", language: "en")
+    user = create_user(email: "locale@example.com", language: "en")
     cookies[:hanoi_token] = JwtToken.issue(user)
     get "/games", headers: { "Accept-Language" => "es-MX" }
     assert_select "html[lang=en]"

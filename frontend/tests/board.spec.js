@@ -1,39 +1,40 @@
-import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { newPlayer } from './players'
 
 let authState
 let authorization
 
-test.beforeAll(async ({ browser, playwright, baseURL }) => {
-  const request = await playwright.request.newContext({ baseURL })
-  const credentials = {
-    email: `board-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
-  const registration = await request.post('/api/register', { data: credentials })
+async function registerAndSignIn(browser, request, baseURL, extraHTTPHeaders = {}) {
+  const credentials = newPlayer('board')
+  const registration = await request.post('/api/register', { data: credentials, headers: extraHTTPHeaders })
   expect(registration.status()).toBe(201)
-  const apiLogin = await request.post('/api/login', { data: credentials })
+  const apiLogin = await request.post('/api/login', { data: credentials, headers: extraHTTPHeaders })
   expect(apiLogin.status()).toBe(200)
-  authorization = `Bearer ${(await apiLogin.json()).token}`
-  const context = await browser.newContext({ baseURL })
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders })
   const page = await context.newPage()
   await page.goto('/login')
   await page.getByLabel('Email (required)').fill(credentials.email)
   await page.getByLabel('Password (required)').fill(credentials.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/games$/)
-  authState = await context.storageState()
+  const state = await context.storageState()
   await context.close()
+  return { state, authorization: `Bearer ${(await apiLogin.json()).token}` }
+}
+
+test.beforeAll(async ({ browser, playwright, baseURL }) => {
+  const request = await playwright.request.newContext({ baseURL })
+  ;({ state: authState, authorization } = await registerAndSignIn(browser, request, baseURL))
   await request.dispose()
 })
 
-async function openGame(page, board) {
+async function openGame(page, board, player = { state: authState, authorization }) {
   // Keep this suite's requests separate from the API tests' per-IP rate limit.
   await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '198.51.100.1' })
-  await page.context().addCookies(authState.cookies)
-  const reset = await page.request.post('/api/newGame', { headers: { Authorization: authorization } })
+  await page.context().addCookies(player.state.cookies)
+  const reset = await page.request.post('/api/newGame', { headers: { Authorization: player.authorization } })
   expect(reset.status()).toBe(201)
   if (board) await page.route('**/api/now', (route) => route.fulfill({ json: board }))
   await page.goto('/games')
@@ -175,19 +176,24 @@ test('Solve reports failed and stale recommendations without moving a disk', asy
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
 })
 
-test('Solve reaches completion in seven clicks and then becomes disabled', async ({ page }) => {
+test('Solve reaches completion in seven clicks and offers the next level', async ({ page, browser, request, baseURL }) => {
+  // Winning changes the player's level, so this test uses its own account.
+  const player = await registerAndSignIn(browser, request, baseURL, { 'X-Forwarded-For': '198.51.100.3' })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openGame(page)
+  await openGame(page, undefined, player)
   const solve = page.getByRole('button', { name: 'Solve' })
   for (let count = 1; count <= 7; count++) {
     await solve.click()
     await expect(page.getByText(`Moves: ${count} · Status: ${count === 7 ? 'Complete' : 'In progress'}`)).toBeVisible()
   }
   await expect(solve).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Restart Game' })).toBeDisabled()
   await expect(page.getByRole('button', { name: /Rod C, bottom to top: 3, 2, 1/ })).toBeVisible()
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: 'Restart Game' }).click()
+  await expect(page.getByRole('heading', { name: 'Game complete!' })).toBeFocused()
+  await expect(page.getByText('Points earned: 110')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Rod A, bottom to top: 4, 3, 2, 1/ })).toBeVisible()
   await expect(solve).toBeEnabled()
 })
 
@@ -415,6 +421,8 @@ test('exposes rod state, visible tab focus, and polite toast announcements', asy
   await expect(page.getByRole('button', { name: 'Log out' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Game', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Leaderboard' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Settings' })).toBeFocused()
   await page.keyboard.press('Tab')

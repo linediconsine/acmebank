@@ -2,7 +2,7 @@ require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
   test "language is unset by default and supports English and Spanish" do
-    user = User.new(email: "language@example.com", password: "a secure password")
+    user = User.new(email: "language@example.com", password: "a secure password", nickname: "Polyglot")
 
     assert_nil user.language
     assert user.valid?
@@ -13,7 +13,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "unsupported language values are invalid" do
-    user = User.new(email: "language@example.com", password: "a secure password")
+    user = User.new(email: "language@example.com", password: "a secure password", nickname: "Polyglot")
     [ "", "fr", "es-MX" ].each do |language|
       user.language = language
       assert_not user.valid?

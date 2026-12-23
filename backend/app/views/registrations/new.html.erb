@@ -16,6 +16,18 @@
       <%= form.label :password, t("registrations.password") %>
       <%= form.password_field :password, autocomplete: "new-password", minlength: 12, required: true %>
     </div>
+    <div class="field">
+      <%= form.label :nickname, t("registrations.nickname") %>
+      <p class="hint" id="nickname-hint"><%= t("registrations.nickname_hint") %></p>
+      <%= form.text_field :nickname, value: @nickname, autocomplete: "nickname", spellcheck: false,
+            required: true, minlength: User::NICKNAME_LENGTH.min, maxlength: User::NICKNAME_LENGTH.max,
+            aria: { describedby: "nickname-hint" } %>
+    </div>
+    <div class="choice">
+      <%= form.check_box :leaderboard_visible, { checked: @leaderboard_visible, aria: { describedby: "visibility-hint" } }, "1", "0" %>
+      <%= form.label :leaderboard_visible, t("leaderboard.visible") %>
+    </div>
+    <p class="hint" id="visibility-hint"><%= t("leaderboard.disclosure") %></p>
     <%= form.button t("registrations.submit"), type: "submit" %>
   <% end %>
   <p><%= link_to t("sessions.title"), login_path %></p>

@@ -2,7 +2,7 @@ require "test_helper"
 
 class ApiAuthenticationTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
   end
 
   test "login issues an authenticated token" do

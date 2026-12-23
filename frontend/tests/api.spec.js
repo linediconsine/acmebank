@@ -1,21 +1,21 @@
-import { randomUUID } from 'node:crypto'
 import { test, expect } from '@playwright/test'
+import { newPlayer } from './players'
 
 const initialBoard = {
   disk_count: 3,
   rods: { A: [3, 2, 1], B: [], C: [] },
   move_count: '0',
   complete: false,
+  round: 1,
+  points_earned: null,
+  total_score: '0',
 }
 
 async function registerAndLogin(request) {
-  const credentials = {
-    email: `playwright-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
+  const credentials = newPlayer('playwright')
   const registration = await request.post('/api/register', { data: credentials })
   expect(registration.status()).toBe(201)
-  expect(await registration.json()).toMatchObject({ email: credentials.email })
+  expect(await registration.json()).toMatchObject({ email: credentials.email, nickname: credentials.nickname })
 
   const login = await request.post('/api/login', { data: credentials })
   expect(login.status()).toBe(200)
@@ -63,18 +63,12 @@ async function solveGame(request, headers, board) {
   throw new Error('Solver did not complete the game within 20 moves')
 }
 
-async function expectSolved(request, headers, board, moveCount) {
-  const expected = {
-    disk_count: 3,
-    rods: { A: [], B: [], C: [3, 2, 1] },
-    move_count: String(moveCount),
-    complete: true,
-  }
-  expect(board).toEqual(expected)
+async function expectSolved(request, headers, board, expected) {
+  expect(board).toEqual({ ...expected, complete: true })
 
   const current = await request.get('/api/now', { headers })
   expect(current.status()).toBe(200)
-  expect(await current.json()).toEqual(expected)
+  expect(await current.json()).toEqual(board)
 
   const solution = await request.get('/api/solve', { headers })
   expect(solution.status()).toBe(200)
@@ -127,19 +121,27 @@ test('register, log in, play and solve both game scenarios', async ({ request })
   expect(board.rods).toEqual({ A: [3, 2], B: [1], C: [] })
   board = await move(request, headers, 2, 'C', 2)
   expect(board.rods).toEqual({ A: [3], B: [1], C: [2] })
-  await test.step('solve the first game and verify its saved completed state', async () => {
+  await test.step('solve the first game and verify its saved result', async () => {
     const solved = await solveGame(request, headers, board)
-    await expectSolved(request, headers, solved, 9)
+    // Nine moves where seven were optimal: floor(110 × 7 / 9).
+    await expectSolved(request, headers, solved, {
+      ...initialBoard, rods: { A: [], B: [], C: [3, 2, 1] }, move_count: '9', points_earned: 85, total_score: '85',
+    })
   })
 
-  const newGame = await request.post('/api/newGame', { headers })
-  expect(newGame.status()).toBe(201)
-  expect(await newGame.json()).toEqual(initialBoard)
+  const restart = await request.post('/api/newGame', { headers })
+  expect(restart.status()).toBe(409)
+  const fourDisks = { ...initialBoard, disk_count: 4, rods: { A: [4, 3, 2, 1], B: [], C: [] }, round: 2, total_score: '85' }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const next = await request.post('/api/continue/1', { headers })
+    expect(next.status()).toBe(200)
+    expect(await next.json()).toEqual(fourDisks)
+  }
 
   board = await move(request, headers, 1, 'C', 1)
-  expect(board.rods).toEqual({ A: [3, 2], B: [], C: [1] })
+  expect(board.rods).toEqual({ A: [4, 3, 2], B: [], C: [1] })
   board = await move(request, headers, 2, 'B', 2)
-  expect(board.rods).toEqual({ A: [3], B: [2], C: [1] })
+  expect(board.rods).toEqual({ A: [4, 3], B: [2], C: [1] })
 
   const illegalMove = await request.post('/api/move/3-to-B', { headers })
   expect(illegalMove.status()).toBe(422)
@@ -147,10 +149,17 @@ test('register, log in, play and solve both game scenarios', async ({ request })
   const unchanged = await request.get('/api/now', { headers })
   expect(unchanged.status()).toBe(200)
   expect(await unchanged.json()).toEqual(board)
-  await test.step('solve the new game and verify its saved completed state', async () => {
+  await test.step('solve the next level and add its points', async () => {
     const solved = await solveGame(request, headers, board)
-    await expectSolved(request, headers, solved, 7)
+    // Seventeen moves where fifteen were optimal: floor(110 × 15 / 17).
+    await expectSolved(request, headers, solved, {
+      ...fourDisks, rods: { A: [], B: [], C: [4, 3, 2, 1] }, move_count: '17', points_earned: 97, total_score: '182',
+    })
   })
+
+  const leaderboard = await request.get('/api/leaderboard', { headers })
+  expect(leaderboard.status()).toBe(200)
+  expect((await leaderboard.json()).entries.length).toBeGreaterThan(0)
 })
 
 test('users can only access their own games', async ({ request }) => {
@@ -176,14 +185,11 @@ test('health endpoint is public', async ({ request }) => {
 
 test('registration rejects invalid and duplicate credentials', async ({ request }) => {
   const invalid = await request.post('/api/register', {
-    data: { email: 'not-an-email', password: 'short' },
+    data: { email: 'not-an-email', password: 'short', nickname: 'x' },
   })
   expect(invalid.status()).toBe(422)
 
-  const credentials = {
-    email: `playwright-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
+  const credentials = newPlayer('playwright')
   const registration = await request.post('/api/register', { data: credentials })
   expect(registration.status()).toBe(201)
   const duplicate = await request.post('/api/register', { data: credentials })

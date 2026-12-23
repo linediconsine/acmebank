@@ -1,12 +1,6 @@
 <% content_for :title, t("games.title") %>
 <% content_for :head do %>
-  <% if Rails.env.development? && ENV["VITE_DEV_SERVER"] == "1" %>
-    <script type="module" src="/@vite/client"></script>
-    <script type="module" src="/src/main.jsx"></script>
-  <% else %>
-    <link rel="stylesheet" href="/frontend/game.css">
-    <script type="module" src="/frontend/game.js"></script>
-  <% end %>
+  <%= render "shared/react_assets" %>
 <% end %>
 <main class="panel games-panel">
   <div class="page-heading">
@@ -19,10 +13,7 @@
       <%= button_to t("games.logout"), logout_path, method: :post, class: "logout-button", form_class: "logout-form" %>
     </div>
   </div>
-  <nav class="app-navigation" aria-label="<%= t("settings.navigation") %>">
-    <%= link_to t("settings.game"), games_path, aria: { current: "page" } %>
-    <%= link_to t("settings.title"), settings_path %>
-  </nav>
+  <%= render "shared/navigation", current: :game %>
   <div id="game-root" data-locale="<%= I18n.locale %>" data-translations="<%= game_translations.to_json %>">
     <p><%= t("games.loading") %></p>
   </div>

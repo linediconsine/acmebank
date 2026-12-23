@@ -39,6 +39,29 @@ export const english = {
   move_failed_refresh_failed: 'Move request failed. Could not refresh the game. Reload the page before playing again.',
   restart_network_refresh_failed: 'Network error. Could not refresh the game. Reload the page before playing again.',
   restart_failed_refresh_failed: 'Restart request failed. Could not refresh the game. Reload the page before playing again.',
+  continue: 'Continue',
+  continued: 'Next game started.',
+  missing_continue_token: 'Could not start the next game: missing security token. Reload the page.',
+  continue_network_refreshed: 'Network error. The outcome was uncertain; the board has been refreshed.',
+  continue_failed_refreshed: 'Continue request failed. The outcome was uncertain; the board has been refreshed.',
+  continue_network_refresh_failed: 'Network error. Could not refresh the game. Reload the page before playing again.',
+  continue_failed_refresh_failed: 'Continue request failed. Could not refresh the game. Reload the page before playing again.',
+  results_title: 'Game complete!',
+  results_points: 'Points earned: %{points}',
+  results_no_points: 'This game was finished before scoring began, so no points were added.',
+  results_total: 'Total points: %{total}',
+  leaderboard: 'Leaderboard',
+  leaderboard_loading: 'Loading the leaderboard…',
+  leaderboard_failed: 'Could not load the leaderboard.',
+  leaderboard_empty: 'No players on the leaderboard yet.',
+  retry: 'Try again',
+  rank: 'Rank',
+  player: 'Player',
+  points: 'Points',
+  leaderboard_pages: 'Leaderboard pages',
+  previous_page: 'Previous',
+  next_page: 'Next',
+  page_of: 'Page %{page} of %{total}',
 }
 
 export const spanish = {
@@ -60,6 +83,11 @@ export const spanish = {
   rod_label: '%{name}, varilla %{rod}, de abajo hacia arriba: %{disks}',
   invalid_move: 'Movimiento no válido',
   hint: 'Toca una varilla para tomar el disco superior y luego toca su destino.',
+  continue: 'Continuar',
+  results_title: '¡Juego completado!',
+  results_points: 'Puntos ganados: %{points}',
+  results_total: 'Puntos totales: %{total}',
+  player: 'Jugador',
 }
 
 export function render(ui, { messages = english, ...options } = {}) {

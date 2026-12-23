@@ -3,8 +3,8 @@ require "minitest/mock"
 
 class SettingsTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "settings@example.com", password: "a secure password")
-    @other = User.create!(email: "other@example.com", password: "another secure password", language: "en")
+    @user = create_user(email: "settings@example.com")
+    @other = create_user(email: "other@example.com", password: "another secure password", language: "en")
   end
 
   test "settings require authentication" do
@@ -52,6 +52,52 @@ class SettingsTest < ActionDispatch::IntegrationTest
         assert_equal "en", @user.reload.language
       end
     end
+  end
+
+  test "players can change their nickname and leave or rejoin the leaderboard" do
+    cookies[:hanoi_token] = JwtToken.issue(@user)
+    @user.update!(total_score: 330)
+    other_nickname = @other.nickname
+
+    patch "/settings/profile", params: { nickname: "Fresh name", leaderboard_visible: "0", user_id: @other.id }
+    assert_redirected_to "/settings"
+    assert_equal [ "Fresh name", false, 330 ], @user.reload.values_at(:nickname, :leaderboard_visible, :total_score)
+    assert_equal [ other_nickname, true ], @other.reload.values_at(:nickname, :leaderboard_visible)
+    follow_redirect!
+    assert_select "[role=status]", "Profile saved."
+    assert_select "input[type=checkbox][name=leaderboard_visible][checked]", count: 0
+
+    patch "/settings/profile", params: { nickname: "Fresh name", leaderboard_visible: "1" }
+    assert @user.reload.leaderboard_visible
+    assert_equal 330, @user.total_score
+  end
+
+  test "invalid profile changes are explained and keep the saved profile" do
+    cookies[:hanoi_token] = JwtToken.issue(@user)
+    @other.update!(nickname: "Taken")
+    original = @user.nickname
+
+    [ "TAKEN", "x", [ "array" ] ].each do |nickname|
+      patch "/settings/profile", params: { nickname: nickname, leaderboard_visible: "0" },
+        headers: { "Accept-Language" => "es" }
+      assert_response :unprocessable_entity, nickname.inspect
+      assert_select "[role=alert]", /Apodo/
+      assert_equal [ original, true ], @user.reload.values_at(:nickname, :leaderboard_visible)
+    end
+  end
+
+  test "profile changes require authentication and a csrf token" do
+    patch "/settings/profile", params: { nickname: "Intruder" }
+    assert_redirected_to "/login"
+
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    cookies[:hanoi_token] = JwtToken.issue(@user)
+    patch "/settings/profile", params: { nickname: "Intruder" }
+    assert_response :unprocessable_entity
+    assert_not_equal "Intruder", @user.reload.nickname
+  ensure
+    ActionController::Base.allow_forgery_protection = previous unless previous.nil?
   end
 
   test "settings updates require a csrf token" do

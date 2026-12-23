@@ -19,7 +19,7 @@ export default function GameControls({ game, locked, onSolve, onRestart }) {
         <button type="button" onClick={onSolve} disabled={locked || game.complete}>
           {t('solve')}
         </button>
-        <button type="button" className="restart-game" onClick={onRestart} disabled={locked}>
+        <button type="button" className="restart-game" onClick={onRestart} disabled={locked || game.complete}>
           {t('restart')}
         </button>
       </div>

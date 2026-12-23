@@ -3,7 +3,7 @@ require "minitest/mock"
 
 class BrowserLoginTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
   end
 
   test "renders an accessible login and sets an http-only cookie" do

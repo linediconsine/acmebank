@@ -10,6 +10,16 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    def create_user(email:, password: "a secure password", nickname: "Player #{SecureRandom.hex(4)}", **attributes)
+      User.create!(email:, password:, nickname:, **attributes)
+    end
+
+    # A game on an unscrambled board, so tests can make predictable moves.
+    def start_game(user, disk_count = 3)
+      Game.find_or_initialize_by(user:).tap do |game|
+        game.update!(disk_count:, positions: "A" * disk_count, move_count: "0",
+          initial_optimal: ((1 << disk_count) - 1).to_s)
+      end
+    end
   end
 end

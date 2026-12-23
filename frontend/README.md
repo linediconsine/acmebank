@@ -7,6 +7,10 @@ Spare, and Goal towers and labels are selectable. Select the source again to
 cancel. The server validates each move.
 Select Solve to play one optimal move; select it again for the next move.
 
+Winning shows the points earned, your total, and the leaderboard until you
+select Continue, which deals the next level. The same ranking is on
+`/leaderboard`. `Leaderboard.jsx` is shared by both.
+
 ## Docker Compose
 
 With Docker and Docker Compose installed, run from the repository root:

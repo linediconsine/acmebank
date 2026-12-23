@@ -14,4 +14,17 @@ class SettingsController < ApplicationController
       render :show, status: :unprocessable_entity
     end
   end
+
+  def update_profile
+    @user.assign_attributes(
+      nickname: params[:nickname].to_s,
+      leaderboard_visible: params[:leaderboard_visible] != "0"
+    )
+    if @user.save_unique
+      redirect_to settings_path, notice: t("settings.profile_saved")
+    else
+      flash.now[:alert] = @user.errors.full_messages.to_sentence
+      render :show, status: :unprocessable_entity
+    end
+  end
 end
