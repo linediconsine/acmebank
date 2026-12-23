@@ -1,0 +1,28 @@
+<% content_for :title, t("settings.title") %>
+<main class="panel settings-panel">
+  <nav class="app-navigation" aria-label="<%= t("settings.navigation") %>">
+    <%= link_to t("settings.game"), games_path %>
+    <%= link_to t("settings.title"), settings_path, aria: { current: "page" } %>
+  </nav>
+  <h1><%= t("settings.title") %></h1>
+  <% if flash[:notice] %>
+    <p role="status"><%= flash[:notice] %></p>
+  <% end %>
+  <% if flash[:alert] %>
+    <p class="error" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+  <%= form_with url: settings_path, method: :patch do |form| %>
+    <fieldset class="language-options">
+      <legend><%= t("settings.language") %></legend>
+      <div>
+        <%= form.radio_button :language, "en", checked: I18n.locale == :en %>
+        <%= form.label :language_en, "English", lang: "en" %>
+      </div>
+      <div>
+        <%= form.radio_button :language, "es", checked: I18n.locale == :es %>
+        <%= form.label :language_es, "Español", lang: "es" %>
+      </div>
+    </fieldset>
+    <%= form.button t("settings.save"), type: "submit" %>
+  <% end %>
+</main>

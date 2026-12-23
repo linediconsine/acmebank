@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import HanoiBoard from './HanoiBoard'
+import { render, spanish } from './test/render'
 
 const initialGame = {
   disk_count: 3,
@@ -84,6 +85,17 @@ test('keeps the board unchanged when the server rejects a move', async () => {
   expect(await screen.findByRole('status')).toHaveTextContent('Move not valid')
   expect(screen.getByRole('button', { name: /Start, Rod A, bottom to top: 3, 2, 1/ })).toBeEnabled()
   expect(screen.getByRole('button', { name: /Spare, Rod B, bottom to top: empty/ })).toBeEnabled()
+})
+
+test('announces rods and invalid moves in Spanish', async () => {
+  const user = userEvent.setup()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ error: 'Invalid move' }, 422)))
+  render(<GameHarness />, { messages: spanish })
+
+  await user.click(screen.getByRole('button', { name: /Inicio, varilla A, de abajo hacia arriba: 3, 2, 1/ }))
+  await user.click(screen.getByRole('button', { name: /Auxiliar, varilla B, de abajo hacia arriba: vacía/ }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Movimiento no válido')
+  expect(screen.getByRole('button', { name: 'Resolver' })).toBeVisible()
 })
 
 test('uses the solver recommendation to make one move', async () => {

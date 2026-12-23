@@ -4,6 +4,15 @@ A Rails [backend](backend/README.md) with a React [frontend](frontend/README.md)
 See the [initial 50,000-user capacity analysis](docs/CAPACITY_50000_USERS.md)
 for scale assumptions, architecture requirements, and validation work.
 
+## Language
+
+The app supports English and Latin American Spanish. Before you select a
+language, it follows your browser's preferred supported language and defaults
+to English if neither is supported. After signing in, open **Settings**, choose
+**English** or **Español**, and select **Save** (or **Guardar**). Your choice
+is saved to your account, takes precedence over your browser language, and
+follows you to other devices.
+
 ## Docker Compose
 
 Docker Compose is the simplest way to run the complete project. It builds the

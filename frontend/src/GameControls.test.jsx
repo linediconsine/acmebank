@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import GameControls from './GameControls'
+import { render } from './test/render'
 
 function game(overrides = {}) {
   return {

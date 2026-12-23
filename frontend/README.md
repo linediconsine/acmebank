@@ -65,6 +65,26 @@ These tests use Vitest, jsdom, and Testing Library. They interact through
 accessible names, keyboard and pointer events, visible state, and mocked HTTP
 responses rather than component internals.
 
+## Playwright videos
+
+Run `npm run build` first, then record browser tests with:
+
+```sh
+npm run test:video
+```
+
+Playwright saves a separate WebM video for each browser page in
+`test-results/`. API-only tests do not create videos. A later Playwright run
+clears that directory, so copy any recordings you want to keep. To record
+only the language tests, use:
+
+```sh
+npm run test:video -- tests/language-settings.spec.js
+```
+
+Videos may contain test inputs or other sensitive information; review them
+before sharing.
+
 ## Visual snapshots
 
 Run `npm run build` followed by `npx playwright test tests/snapshots.spec.js`

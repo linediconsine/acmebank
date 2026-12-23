@@ -92,6 +92,35 @@ body {
 
 .panel .logout-form button:hover { background: #e3eeea; }
 
+.app-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+
+.app-navigation [aria-current="page"] {
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.25em;
+}
+
+.app-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.language-options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.language-options legend { font-weight: 700; color: var(--deep-navy); }
+.language-options div { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; }
+.language-options input { inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
+.language-options label { margin: 0; }
+
 /* The logo has a white background, so keep it on white surfaces. */
 .brand-logo {
   inline-size: 12rem;

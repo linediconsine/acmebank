@@ -1,5 +1,6 @@
+<% content_for :title, t("sessions.welcome_title") %>
 <main class="panel">
-  <h1>Signed in</h1>
-  <p>You are signed in as <%= @user.email %>.</p>
-  <p><%= link_to "View current game", "/api/now" %></p>
+  <h1><%= t("sessions.welcome_title") %></h1>
+  <p><%= t("sessions.welcome_as", email: @user.email) %></p>
+  <p><%= link_to t("sessions.view_game"), "/api/now" %></p>
 </main>

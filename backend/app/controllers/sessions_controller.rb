@@ -19,7 +19,7 @@ class SessionsController < ApplicationController
       }
       redirect_to games_path
     else
-      flash.now[:alert] = "Invalid email or password"
+      flash.now[:alert] = t("sessions.invalid_credentials")
       render :new, status: :unprocessable_entity
     end
   end
@@ -27,7 +27,7 @@ class SessionsController < ApplicationController
   def destroy
     cookies.delete(:hanoi_token, secure: secure_cookie?, same_site: :strict)
     reset_session
-    redirect_to login_path, notice: "You have signed out."
+    redirect_to login_path, flash: { notice_key: "sessions.signed_out" }
   end
 
   def welcome

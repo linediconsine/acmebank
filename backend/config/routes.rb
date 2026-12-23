@@ -11,6 +11,8 @@ Rails.application.routes.draw do
   get "register", to: "registrations#new"
   post "register", to: "registrations#create"
   get "games", to: "games#index"
+  get "settings", to: "settings#show"
+  patch "settings", to: "settings#update"
   get "welcome", to: "sessions#welcome"
   root "sessions#new"
   get "health", to: "rails/health#show"

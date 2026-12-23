@@ -58,16 +58,13 @@
   color: var(--deep-navy);
 }
 
-.game-stat-label,
-.game-stat-status::before {
+.game-stat-label {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--slate);
 }
-
-.game-stat-status::before { content: 'Status'; }
 
 .game-stat strong {
   font-size: 1.125rem;

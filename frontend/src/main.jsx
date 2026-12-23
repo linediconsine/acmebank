@@ -3,9 +3,15 @@ import '@vitejs/plugin-react/preamble'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import TranslationsProvider from './TranslationsProvider.jsx'
 
-createRoot(document.getElementById('game-root')).render(
+const root = document.getElementById('game-root')
+const messages = JSON.parse(root.dataset.translations)
+
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <TranslationsProvider messages={messages}>
+      <App />
+    </TranslationsProvider>
   </StrictMode>,
 )

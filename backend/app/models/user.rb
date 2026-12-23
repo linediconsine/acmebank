@@ -7,4 +7,5 @@ class User < ApplicationRecord
   validates :email, presence: true, length: { maximum: 254 },
     format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
   validates :password, length: { minimum: 12 }, if: -> { password.present? }
+  validates :language, inclusion: { in: %w[en es] }, allow_nil: true
 end

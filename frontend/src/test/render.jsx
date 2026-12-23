@@ -1,0 +1,70 @@
+import { render as testingLibraryRender } from '@testing-library/react'
+import TranslationsProvider from '../TranslationsProvider'
+
+export const english = {
+  loading: 'Loading your game…',
+  region: 'Tower of Hanoi game',
+  session_expired: 'Session expired. Reload the page to sign in.',
+  load_request_failed: 'Could not load the game. Request failed: %{status}',
+  load_network_failed: 'Could not load the game. Failed to fetch',
+  load_failed: 'Could not load the game.',
+  controls: 'Game controls',
+  moves: 'Moves',
+  status: 'Status',
+  complete: 'Complete',
+  in_progress: 'In progress',
+  solve: 'Solve',
+  restart: 'Restart Game',
+  start: 'Start',
+  spare: 'Spare',
+  goal: 'Goal',
+  empty: 'empty',
+  rod_label: '%{name}, Rod %{rod}, bottom to top: %{disks}',
+  invalid_move: 'Move not valid',
+  missing_move_token: 'Could not submit the move: missing security token. Reload the page.',
+  missing_restart_token: 'Could not restart the game: missing security token. Reload the page.',
+  already_complete: 'The game is already complete. Reload the page to refresh the board.',
+  stale_suggestion: 'The suggested move does not match the board. Reload the page.',
+  solve_network_error: 'Network error while requesting a solution.',
+  solve_failed: 'Could not request a solution.',
+  restart_confirm: 'Restart this game? Your current progress will be lost.',
+  restarted: 'Game restarted.',
+  select_disk: 'Choose a rod with a disk.',
+  hint: 'Tap a rod to pick up its top disk, then tap where it goes. Solve plays the next best move.',
+  move_network_refreshed: 'Network error. The move outcome was uncertain; the board has been refreshed.',
+  move_failed_refreshed: 'Move request failed. The move outcome was uncertain; the board has been refreshed.',
+  restart_network_refreshed: 'Network error. The restart outcome was uncertain; the board has been refreshed.',
+  restart_failed_refreshed: 'Restart request failed. The restart outcome was uncertain; the board has been refreshed.',
+  move_network_refresh_failed: 'Network error. Could not refresh the game. Reload the page before playing again.',
+  move_failed_refresh_failed: 'Move request failed. Could not refresh the game. Reload the page before playing again.',
+  restart_network_refresh_failed: 'Network error. Could not refresh the game. Reload the page before playing again.',
+  restart_failed_refresh_failed: 'Restart request failed. Could not refresh the game. Reload the page before playing again.',
+}
+
+export const spanish = {
+  ...english,
+  loading: 'Cargando tu juego…',
+  region: 'Juego de las Torres de Hanói',
+  session_expired: 'Tu sesión venció. Recarga la página para iniciar sesión.',
+  load_request_failed: 'No se pudo cargar el juego. La solicitud falló: %{status}',
+  controls: 'Controles del juego',
+  moves: 'Movimientos',
+  status: 'Estado',
+  in_progress: 'En curso',
+  solve: 'Resolver',
+  restart: 'Reiniciar juego',
+  start: 'Inicio',
+  spare: 'Auxiliar',
+  goal: 'Meta',
+  empty: 'vacía',
+  rod_label: '%{name}, varilla %{rod}, de abajo hacia arriba: %{disks}',
+  invalid_move: 'Movimiento no válido',
+  hint: 'Toca una varilla para tomar el disco superior y luego toca su destino.',
+}
+
+export function render(ui, { messages = english, ...options } = {}) {
+  return testingLibraryRender(ui, {
+    wrapper: ({ children }) => <TranslationsProvider messages={messages}>{children}</TranslationsProvider>,
+    ...options,
+  })
+}

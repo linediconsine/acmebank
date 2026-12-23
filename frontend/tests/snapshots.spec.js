@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { videoOptions } from './video'
 
 let storageState
 
@@ -33,13 +34,14 @@ const profiles = [
 ]
 
 for (const [name, profile] of profiles) {
-  test(`board snapshot: ${name}`, async ({ browser, baseURL }) => {
+  test(`board snapshot: ${name}`, async ({ browser, baseURL }, testInfo) => {
     const context = await browser.newContext({
       ...profile,
       baseURL,
       storageState,
       // Keep snapshot requests separate from other suites' per-IP rate limits.
       extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.2' },
+      ...videoOptions(testInfo),
     })
     try {
       const page = await context.newPage()

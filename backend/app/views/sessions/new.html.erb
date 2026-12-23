@@ -1,24 +1,25 @@
+<% content_for :title, t("sessions.title") %>
 <main class="panel auth-panel">
   <div class="auth-brand">
     <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
   </div>
-  <h1>Sign in</h1>
-  <% if flash[:alert] %>
-    <p class="error" role="alert"><%= flash[:alert] %></p>
+  <h1><%= t("sessions.title") %></h1>
+  <% if flash[:alert] || flash[:alert_key] %>
+    <p class="error" role="alert"><%= flash[:alert] || t(flash[:alert_key]) %></p>
   <% end %>
-  <% if flash[:notice] %>
-    <p role="status"><%= flash[:notice] %></p>
+  <% if flash[:notice] || flash[:notice_key] %>
+    <p role="status"><%= flash[:notice] || t(flash[:notice_key]) %></p>
   <% end %>
   <%= form_with url: login_path, method: :post do |form| %>
     <div class="field">
-      <%= form.label :email, "Email (required)" %>
+      <%= form.label :email, t("sessions.email") %>
       <%= form.email_field :email, autocomplete: "username", spellcheck: false, required: true %>
     </div>
     <div class="field">
-      <%= form.label :password, "Password (required)" %>
+      <%= form.label :password, t("sessions.password") %>
       <%= form.password_field :password, autocomplete: "current-password", required: true %>
     </div>
-    <%= form.button "Sign in", type: "submit" %>
+    <%= form.button t("sessions.title"), type: "submit" %>
   <% end %>
-  <p><%= link_to "Create an account", register_path %></p>
+  <p><%= link_to t("sessions.create_account"), register_path %></p>
 </main>
