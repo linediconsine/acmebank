@@ -7,6 +7,20 @@ Spare, and Goal towers and labels are selectable. Select the source again to
 cancel. The server validates each move.
 Select Solve to play one optimal move; select it again for the next move.
 
+## Docker Compose
+
+With Docker and Docker Compose installed, run from the repository root:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:3000`. Compose builds the frontend and serves it
+through Rails; rebuild to pick up frontend changes. Stop any local server
+using port 3000 first. Press Ctrl-C or run `docker compose down` to stop.
+See the [project Docker instructions](../README.md#docker-compose) for
+configuration and data persistence.
+
 ## Development
 
 Use Node.js 22.12+ (or a newer version supported by Vite) and the Ruby
@@ -80,6 +94,18 @@ only the language tests, use:
 
 ```sh
 npm run test:video -- tests/language-settings.spec.js
+```
+
+To watch tests run in a browser while recording, use:
+
+```sh
+npm run test:video -- --headed
+```
+
+For Playwright's interactive test UI, use:
+
+```sh
+npm run test:video -- --ui
 ```
 
 Videos may contain test inputs or other sensitive information; review them
