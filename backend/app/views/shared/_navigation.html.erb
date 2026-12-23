@@ -1,0 +1,5 @@
+<nav class="app-navigation" aria-label="<%= t("navigation.label") %>">
+  <% { game: games_path, leaderboard: leaderboard_path, settings: settings_path }.each do |page, path| %>
+    <%= link_to t("navigation.#{page}"), path, aria: { current: ("page" if page == current) } %>
+  <% end %>
+</nav>

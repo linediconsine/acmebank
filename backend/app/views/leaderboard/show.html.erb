@@ -1,0 +1,11 @@
+<% content_for :title, t("leaderboard.title") %>
+<% content_for :head do %>
+  <%= render "shared/react_assets" %>
+<% end %>
+<main class="panel leaderboard-panel">
+  <h1><%= t("leaderboard.title") %></h1>
+  <%= render "shared/navigation", current: :leaderboard %>
+  <div id="leaderboard-root" data-translations="<%= game_translations.to_json %>">
+    <p><%= t("game_ui.leaderboard_loading") %></p>
+  </div>
+</main>

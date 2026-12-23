@@ -5,16 +5,17 @@ import { fileURLToPath } from 'node:url'
 const backend = process.env.VITE_BACKEND_URL || 'http://127.0.0.1:3000'
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/frontend/' : '/',
+  // Rails serves the app under /games. In development Vite's own files live
+  // under /games/vite/, and everything else under /games is proxied to Rails.
+  base: command === 'build' ? '/games/frontend/' : '/games/vite/',
   plugins: [react()],
   server: {
     host: 'localhost',
     port: 5173,
     strictPort: true,
-    proxy: Object.fromEntries(
-      ['/api', '/login', '/logout', '/register', '/games', '/welcome', '/health', '/assets', '/icon.png', '/icon.svg', '/acme-bank-logo.png']
-        .map((path) => [path, { target: backend }]),
-    ),
+    proxy: {
+      '^/games(?!/vite/)': { target: backend },
+    },
   },
   build: {
     outDir: fileURLToPath(new URL('../backend/public/frontend', import.meta.url)),

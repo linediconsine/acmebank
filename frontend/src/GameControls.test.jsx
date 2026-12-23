@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import GameControls from './GameControls'
+import { render } from './test/render'
 
 function game(overrides = {}) {
   return {
@@ -27,7 +28,7 @@ test('shows the game state and exposes the two actions', async () => {
   expect(onRestart).toHaveBeenCalledOnce()
 })
 
-test('disables solving a completed game while keeping restart available', () => {
+test('disables solving and restarting a completed game', () => {
   render(
     <GameControls
       game={game({ complete: true })}
@@ -39,7 +40,7 @@ test('disables solving a completed game while keeping restart available', () => 
 
   expect(screen.getByText('Complete')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Solve' })).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Restart Game' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Restart Game' })).toBeDisabled()
 })
 
 test('disables both actions while the game is busy', () => {

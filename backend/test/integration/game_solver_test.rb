@@ -2,12 +2,12 @@ require "test_helper"
 
 class GameSolverTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
     @headers = { "Authorization" => "Bearer #{JwtToken.issue(@user)}" }
   end
 
   test "returns the next optimal move without changing the game" do
-    game = Game.start_for!(@user, 3)
+    game = start_game(@user, 3)
     get "/api/solve", headers: @headers
     assert_response :success
     assert_equal({ "disk" => 1, "from" => "A", "to" => "C" }, response.parsed_body["next_move"])
@@ -16,7 +16,7 @@ class GameSolverTest < ActionDispatch::IntegrationTest
   end
 
   test "reports a completed game without a next move" do
-    game = Game.start_for!(@user, 3)
+    game = start_game(@user, 3)
     game.update!(positions: "CCC")
     get "/api/solve", headers: @headers
     assert_response :success
@@ -25,7 +25,7 @@ class GameSolverTest < ActionDispatch::IntegrationTest
   end
 
   test "handles a 64 disk game" do
-    Game.start_for!(@user, 64)
+    start_game(@user, 64)
     get "/api/solve", headers: @headers
     assert_response :success
     assert_equal({ "disk" => 1, "from" => "A", "to" => "B" }, response.parsed_body["next_move"])

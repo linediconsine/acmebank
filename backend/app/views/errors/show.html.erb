@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= t("browser_errors.#{@message_key}") %> (<%= @status %>)</title>
+    <%= stylesheet_link_tag "application" %>
+  </head>
+  <body>
+    <main class="panel">
+      <h1><%= t("browser_errors.#{@message_key}") %></h1>
+      <p><%= t("browser_errors.help") %></p>
+      <p><%= link_to t("browser_errors.home"), login_path %></p>
+    </main>
+  </body>
+</html>

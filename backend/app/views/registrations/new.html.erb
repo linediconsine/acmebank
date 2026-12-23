@@ -1,21 +1,34 @@
+<% content_for :title, t("registrations.title") %>
 <main class="panel auth-panel">
   <div class="auth-brand">
-    <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
+    <img class="brand-logo" src="<%= asset_path("/acme-bank-logo.png") %>" alt="Acme Bank" width="1298" height="380">
   </div>
-  <h1>Create an account</h1>
+  <h1><%= t("registrations.title") %></h1>
   <% if flash[:alert] %>
     <p class="error" role="alert"><%= flash[:alert] %></p>
   <% end %>
   <%= form_with url: register_path, method: :post do |form| %>
     <div class="field">
-      <%= form.label :email, "Email (required)" %>
+      <%= form.label :email, t("sessions.email") %>
       <%= form.email_field :email, value: @email, autocomplete: "username", spellcheck: false, required: true %>
     </div>
     <div class="field">
-      <%= form.label :password, "Password (required, at least 12 characters)" %>
+      <%= form.label :password, t("registrations.password") %>
       <%= form.password_field :password, autocomplete: "new-password", minlength: 12, required: true %>
     </div>
-    <%= form.button "Create account", type: "submit" %>
+    <div class="field">
+      <%= form.label :nickname, t("registrations.nickname") %>
+      <p class="hint" id="nickname-hint"><%= t("registrations.nickname_hint") %></p>
+      <%= form.text_field :nickname, value: @nickname, autocomplete: "nickname", spellcheck: false,
+            required: true, minlength: User::NICKNAME_LENGTH.min, maxlength: User::NICKNAME_LENGTH.max,
+            aria: { describedby: "nickname-hint" } %>
+    </div>
+    <div class="choice">
+      <%= form.check_box :leaderboard_visible, { checked: @leaderboard_visible, aria: { describedby: "visibility-hint" } }, "1", "0" %>
+      <%= form.label :leaderboard_visible, t("leaderboard.visible") %>
+    </div>
+    <p class="hint" id="visibility-hint"><%= t("leaderboard.disclosure") %></p>
+    <%= form.button t("registrations.submit"), type: "submit" %>
   <% end %>
-  <p><%= link_to "Sign in", login_path %></p>
+  <p><%= link_to t("sessions.title"), login_path %></p>
 </main>

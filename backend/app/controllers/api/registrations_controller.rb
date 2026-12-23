@@ -1,20 +1,22 @@
 module Api
   class RegistrationsController < ActionController::API
     def create
-      email = params[:email]
-      password = params[:password]
-      unless email.is_a?(String) && password.is_a?(String)
-        return render json: { error: "Email and password are required" }, status: :unprocessable_entity
+      email, password, nickname = params.values_at(:email, :password, :nickname)
+      unless [ email, password, nickname ].all?(String)
+        return render json: { error: "Email, password and nickname are required" }, status: :unprocessable_entity
       end
 
-      user = User.new(email: email, password: password)
-      if user.save
-        render json: { id: user.id, email: user.email }, status: :created
+      leaderboard_visible = params.fetch(:leaderboard_visible, true)
+      unless [ true, false ].include?(leaderboard_visible)
+        return render json: { error: "leaderboard_visible must be true or false" }, status: :unprocessable_entity
+      end
+
+      user = User.new(email:, password:, nickname:, leaderboard_visible:)
+      if user.save_unique
+        render json: user.as_json(only: %i[id email nickname leaderboard_visible]), status: :created
       else
         render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
       end
-    rescue ActiveRecord::RecordNotUnique
-      render json: { error: "Email has already been taken" }, status: :unprocessable_entity
     end
   end
 end

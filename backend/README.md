@@ -8,18 +8,20 @@ bin/rails db:prepare
 HANOI_DISKS=3 bin/rails server
 ```
 
-`HANOI_DISKS` selects the disk count for all new games; it defaults to 3
-and must be an integer from 1 through 64. Restart the application to change
-it. Existing saved games retain their original size. The application rejects
-invalid settings at startup.
+`HANOI_DISKS` selects the number of disks for a player's first game; it
+defaults to 3 and must be an integer from 1 through 64. Each win adds a disk,
+up to 64. Restart the application to change it. Existing saved games retain
+their size. The application rejects invalid settings at startup.
 
 Run the test suite with `bin/rails test`.
 
-To run the Playwright API tests, install the frontend dependencies with
-`cd ../frontend && npm ci`, then run `npm run test:api`. The suite starts its
-own Rails test server on port 3217 with three disks and uses the separate
-`backend/storage/playwright.sqlite3` database. Test accounts remain in that
-database between runs. No browser installation is needed for API tests.
+To run the Playwright tests, install the frontend dependencies with
+`cd ../frontend && npm ci`, then run `npm run test:api`. The suite starts two
+Rails test servers with three disks: port 3217 with predictable (unscrambled)
+boards (`HANOI_SCRAMBLE=false`, honoured only in the test environment), and
+port 3218 with random boards. They use `backend/storage/playwright.sqlite3`
+and `playwright-random.sqlite3`; accounts in the first remain between runs.
+No browser installation is needed for API tests.
 
 See the [API reference](../docs/API.md) for all endpoints, authentication, and example requests.
 

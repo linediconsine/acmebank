@@ -1,9 +1,26 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# Test accounts for local development, reset by `make dev` and
+# `make reset_testing_user`. See the README.
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Never create them anywhere else: their password is public.
+return unless Rails.env.development?
+
+password = "tester"
+
+{
+  "test_initial" => Rails.configuration.x.hanoi_disks,
+  "test_20" => 20,
+  "test_60" => 63
+}.each do |name, disks|
+  user = User.find_or_initialize_by(email: "#{name}@tester.com")
+  user.update!(
+    password: SecureRandom.hex, nickname: name, language: nil, leaderboard_visible: true, total_score: 0
+  )
+  # Stored directly because "tester" is shorter than sign-up allows.
+  user.update_columns(password_digest: BCrypt::Password.create(password))
+
+  game = Game.find_or_initialize_by(user: user)
+  game.deal_board(disks)
+  game.save!
+
+  puts "Test account #{user.email} (password: #{password}): #{disks} disks"
+end

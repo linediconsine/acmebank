@@ -8,6 +8,9 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  # Lets browser tests play predictable boards; see frontend/playwright.config.js.
+  config.x.scramble_boards = ENV["HANOI_SCRAMBLE"] != "false"
+
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false
 

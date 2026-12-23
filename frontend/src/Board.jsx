@@ -1,7 +1,9 @@
+import { useTranslation } from './translations'
+
 const COLUMNS = [
-  { rod: 'A', name: 'Start' },
-  { rod: 'B', name: 'Spare' },
-  { rod: 'C', name: 'Goal' },
+  { rod: 'A', name: 'start' },
+  { rod: 'B', name: 'spare' },
+  { rod: 'C', name: 'goal' },
 ]
 const BASE_Y = 240
 const STACK_HEIGHT = 160
@@ -14,6 +16,7 @@ function diskColor(disk) {
 }
 
 function Column({ rod, name, index, disks, diskCount, selected, locked, animation, onClickHandler }) {
+  const t = useTranslation()
   const diskHeight = Math.min(MAX_DISK_HEIGHT, STACK_HEIGHT / diskCount)
   const isAnimating = animation?.source === rod
 
@@ -22,6 +25,7 @@ function Column({ rod, name, index, disks, diskCount, selected, locked, animatio
       type="button"
       className={`hanoi-column${isAnimating ? ' hanoi-column-animating' : ''}`}
       data-rod={rod}
+      aria-label={t('rod_label', { name: t(name), rod, disks: disks.join(', ') || t('empty') })}
       aria-pressed={selected}
       disabled={locked}
       onClick={() => onClickHandler(rod)}
@@ -54,8 +58,7 @@ function Column({ rod, name, index, disks, diskCount, selected, locked, animatio
           )
         })}
       </svg>
-      <span className="hanoi-label">{name}</span>
-      <span className="visually-hidden">, Rod {rod}, bottom to top: {disks.join(', ') || 'empty'}</span>
+      <span className="hanoi-label">{t(name)}</span>
     </button>
   )
 }

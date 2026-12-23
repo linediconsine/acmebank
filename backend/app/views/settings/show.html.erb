@@ -1,0 +1,44 @@
+<% content_for :title, t("settings.title") %>
+<main class="panel settings-panel">
+  <%= render "shared/navigation", current: :settings %>
+  <h1><%= t("settings.title") %></h1>
+  <% if flash[:notice] %>
+    <p role="status"><%= flash[:notice] %></p>
+  <% end %>
+  <% if flash[:alert] %>
+    <p class="error" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+  <%= form_with url: settings_path, method: :patch do |form| %>
+    <fieldset class="language-options">
+      <legend><%= t("settings.language") %></legend>
+      <div class="choice">
+        <%= form.radio_button :language, "en", checked: I18n.locale == :en %>
+        <%= form.label :language_en, "English", lang: "en" %>
+      </div>
+      <div class="choice">
+        <%= form.radio_button :language, "es", checked: I18n.locale == :es %>
+        <%= form.label :language_es, "Español", lang: "es" %>
+      </div>
+    </fieldset>
+    <%= form.button t("settings.save"), type: "submit" %>
+  <% end %>
+
+  <h2><%= t("settings.profile") %></h2>
+  <%= form_with url: settings_profile_path, method: :patch do |form| %>
+    <div class="field">
+      <%= form.label :nickname, t("registrations.nickname") %>
+      <p class="hint" id="nickname-hint"><%= t("registrations.nickname_hint") %></p>
+      <%= form.text_field :nickname, value: @user.nickname, autocomplete: "nickname", spellcheck: false,
+            required: true, minlength: User::NICKNAME_LENGTH.min, maxlength: User::NICKNAME_LENGTH.max,
+            aria: { describedby: "nickname-hint" } %>
+    </div>
+    <div class="choice">
+      <%= form.check_box :leaderboard_visible, { checked: @user.leaderboard_visible, aria: { describedby: "visibility-hint" } }, "1", "0" %>
+      <%= form.label :leaderboard_visible, t("leaderboard.visible") %>
+    </div>
+    <p class="hint" id="visibility-hint"><%= t("leaderboard.disclosure") %></p>
+    <%= form.button t("settings.save_profile"), type: "submit" %>
+  <% end %>
+
+  <%= render "shared/logout_button", visibility: "phone-only" %>
+</main>

@@ -3,24 +3,24 @@ require "minitest/mock"
 
 class BrowserLoginTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
   end
 
   test "renders an accessible login and sets an http-only cookie" do
     get "/login"
     assert_response :success
-    assert_select 'main img[src="/acme-bank-logo.png"][alt="Acme Bank"]'
+    assert_select 'main img[src="/games/acme-bank-logo.png"][alt="Acme Bank"]'
     assert_select "input[type=email][autocomplete=username][required]"
     assert_select "input[type=password][autocomplete=current-password][required]"
     post "/login", params: { email: @user.email, password: "a secure password" }
-    assert_redirected_to "/games"
+    assert_redirected_to "/"
     assert_match(/hanoi_token=.*HttpOnly/i, Array(response.headers["Set-Cookie"]).join("\n"))
     follow_redirect!
     assert_response :success
     assert_select "main h1", "Tower of Hanoi"
     assert_select "#game-root"
-    assert_select 'script[type="module"][src="/frontend/game.js"]'
-    assert_select 'link[rel="stylesheet"][href="/frontend/game.css"]'
+    assert_select 'script[type="module"][src="/games/frontend/game.js"]'
+    assert_select 'link[rel="stylesheet"][href="/games/frontend/game.css"]'
     get "/api/now"
     assert_response :success
   end
@@ -55,7 +55,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert @user.reload.game
     get "/api/now"
     assert_response :unauthorized
-    get "/games"
+    get "/"
     assert_redirected_to "/login"
   ensure
     ActionController::Base.allow_forgery_protection = previous
@@ -67,7 +67,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     get "/login"
     token = css_select("input[name=authenticity_token]").first["value"]
     post "/login", params: { email: @user.email, password: "a secure password", authenticity_token: token }
-    assert_redirected_to "/games"
+    assert_redirected_to "/"
 
     post "/api/newGame"
     assert_response :unprocessable_entity
@@ -83,11 +83,11 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
   end
 
   test "games page rejects missing and invalid jwt cookies" do
-    get "/games"
+    get "/"
     assert_redirected_to "/login"
 
     cookies[:hanoi_token] = "invalid"
-    get "/games"
+    get "/"
     assert_redirected_to "/login"
 
     now = Time.current.to_i
@@ -95,7 +95,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
       { sub: @user.id.to_s, iat: now - 60, exp: now - 1 },
       Rails.configuration.x.jwt_secret, "HS256"
     )
-    get "/games"
+    get "/"
     assert_redirected_to "/login"
   end
 
@@ -119,9 +119,9 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     Rails.env.stub(:development?, true) do
       post "/login", params: { email: @user.email, password: "a secure password" }
       follow_redirect!
-      assert_select 'script[type="module"][src="/@vite/client"]'
-      assert_select 'script[type="module"][src="/src/main.jsx"]'
-      assert_select 'script[src="/frontend/game.js"]', count: 0
+      assert_select 'script[type="module"][src="/games/vite/@vite/client"]'
+      assert_select 'script[type="module"][src="/games/vite/src/main.jsx"]'
+      assert_select 'script[src="/games/frontend/game.js"]', count: 0
     end
   ensure
     ENV["VITE_DEV_SERVER"] = previous

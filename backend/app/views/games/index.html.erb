@@ -1,25 +1,21 @@
-<% content_for :title, "Games" %>
+<% content_for :title, t("games.title") %>
 <% content_for :head do %>
-  <% if Rails.env.development? && ENV["VITE_DEV_SERVER"] == "1" %>
-    <script type="module" src="/@vite/client"></script>
-    <script type="module" src="/src/main.jsx"></script>
-  <% else %>
-    <link rel="stylesheet" href="/frontend/game.css">
-    <script type="module" src="/frontend/game.js"></script>
-  <% end %>
+  <%= render "shared/react_assets" %>
 <% end %>
 <main class="panel games-panel">
   <div class="page-heading">
     <div>
-      <h1>Tower of Hanoi</h1>
-      <p>Move every disk to Goal. A larger disk can never sit on a smaller one.</p>
+      <h1><%= t("app.title") %></h1>
+      <p><%= t("games.instructions") %></p>
     </div>
     <div class="game-account">
-      <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
-      <%= button_to "Log out", logout_path, method: :post, class: "logout-button", form_class: "logout-form" %>
+      <img class="brand-logo" src="<%= asset_path("/acme-bank-logo.png") %>" alt="Acme Bank" width="1298" height="380">
+      <%# Phones have this button on the Settings page instead. %>
+      <%= render "shared/logout_button", visibility: "wide-screen-only" %>
     </div>
   </div>
-  <div id="game-root">
-    <p>Loading your game…</p>
+  <%= render "shared/navigation", current: :game %>
+  <div id="game-root" data-locale="<%= I18n.locale %>" data-translations="<%= game_translations.to_json %>">
+    <p><%= t("games.loading") %></p>
   </div>
 </main>

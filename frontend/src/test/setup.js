@@ -8,6 +8,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// jsdom does not implement modal dialogs yet.
+HTMLDialogElement.prototype.showModal ??= function showModal() {
+  this.open = true
+}
+
 Object.defineProperty(window, 'matchMedia', {
   configurable: true,
   value: vi.fn().mockImplementation(() => ({

@@ -26,7 +26,7 @@ services:
         - ruby
         - -rnet/http
         - -e
-        - "Net::HTTP.get_response(URI('http://127.0.0.1:3000/health')).value"
+        - "Net::HTTP.get_response(URI('http://127.0.0.1:3000/games/health')).value"
       interval: 10s
       timeout: 5s
       retries: 10
