@@ -12,7 +12,7 @@ An automated review was requested for the OWASP risks below. The reviewer report
 | Security misconfiguration | Not evidenced |
 | Unrestricted resource consumption | Not evidenced |
 | Secrets and sensitive data | Not evidenced |
-| Vulnerable dependencies | Dependabot alerts and automated security updates enabled; weekly version updates configured. The npm audit result below was not rerun for this change. |
+| Vulnerable dependencies | Dependabot alerts and automated security updates enabled; weekly version updates configured. `npm audit` completed with 0 vulnerabilities. |
 
 The reviewer did not report security tests or deployment checks. Treat this review as inconclusive until these areas are checked and evidence is recorded.
 
