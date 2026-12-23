@@ -1,6 +1,8 @@
 # Acme Bank Hanoi
 
 A Rails [backend](backend/README.md) with a React [frontend](frontend/README.md).
+See the [initial 50,000-user capacity analysis](docs/CAPACITY_50000_USERS.md)
+for scale assumptions, architecture requirements, and validation work.
 
 ## Docker Compose
 
