@@ -14,7 +14,10 @@
       <h1>Tower of Hanoi</h1>
       <p>Move every disk to Goal. A larger disk can never sit on a smaller one.</p>
     </div>
-    <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
+    <div class="game-account">
+      <img class="brand-logo" src="/acme-bank-logo.png" alt="Acme Bank" width="1298" height="380">
+      <%= button_to "Log out", logout_path, method: :post, class: "logout-button", form_class: "logout-form" %>
+    </div>
   </div>
   <div id="game-root">
     <p>Loading your game…</p>
