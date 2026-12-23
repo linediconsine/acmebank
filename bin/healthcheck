@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Install from the lockfiles, run every test and compile everything, stopping at
+# the first failure. Pass --docker to also build the production image.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+case "${1:-}" in
+  "" | --docker) ;;
+  *) echo "Usage: bin/healthcheck [--docker]" >&2; exit 2 ;;
+esac
+
+current_step="setup"
+remove_assets=false
+
+finish() {
+  status=$?
+  # Precompiled assets left behind would hide later CSS edits in development.
+  if [ "$remove_assets" = true ]; then rm -rf backend/public/assets; fi
+  if [ "$status" -eq 0 ]; then
+    printf '\nhealthcheck PASSED\n'
+  else
+    printf '\nhealthcheck FAILED during: %s\n' "$current_step" >&2
+  fi
+}
+trap finish EXIT
+
+step() {
+  current_step="$1"
+  printf '\n==> %s\n' "$current_step"
+}
+
+step "Install dependencies from the lockfiles"
+# Fail instead of silently rewriting an out-of-date Gemfile.lock.
+export BUNDLE_FROZEN=true
+(cd backend && { bundle check || bundle install; })
+(cd frontend && npm ci)
+
+step "Tests, lint and frontend build (make test)"
+make test
+
+step "Compile the backend as in production"
+[ -d backend/public/assets ] || remove_assets=true
+(
+  cd backend
+  # Placeholder values, as in the Dockerfile: nothing connects to a database.
+  export RAILS_ENV=production
+  export SECRET_KEY_BASE=build-only-secret-key-base
+  export JWT_SECRET=build-only-jwt-secret-with-at-least-32-bytes
+  export DATABASE_URL=postgresql://acmebank:build-only@localhost/acmebank
+  bin/rails zeitwerk:check
+  bin/rails assets:precompile
+)
+
+if [ "${1:-}" = "--docker" ]; then
+  step "Build the production Docker image"
+  docker build --tag acmebank-healthcheck .
+fi

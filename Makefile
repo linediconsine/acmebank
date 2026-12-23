@@ -1,4 +1,4 @@
-.PHONY: dev build\:vite reset_testing_user test
+.PHONY: dev build\:vite reset_testing_user test healthcheck
 
 # Screenshot baselines exist only for macOS.
 OS := $(shell uname -s)
@@ -10,6 +10,9 @@ test: ## Run all checks: Rails, React, lint, build and Playwright
 	cd backend && bin/rails test
 	cd frontend && npm test && npm run lint && npm run build
 	cd frontend && npx playwright test $(SKIP_SCREENSHOTS)
+
+healthcheck: ## Clean install, run all tests and compile for production
+	@bin/healthcheck
 
 dev: ## Start backend and frontend with hot reload
 	@echo "Launching BOTH servers:"
