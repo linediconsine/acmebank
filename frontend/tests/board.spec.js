@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
+import { createServer } from 'vite'
 
 let authState
 let authorization
@@ -66,6 +68,31 @@ test('Log out appears beside the logo and ends the browser session', async ({ pa
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toHaveText('You have signed out.')
   expect((await page.request.get('/api/now')).status()).toBe(401)
+})
+
+test('Log out redirects through the Vite development proxy', async ({ page, baseURL }) => {
+  const previousBackend = process.env.VITE_BACKEND_URL
+  process.env.VITE_BACKEND_URL = baseURL
+  let server
+  try {
+    server = await createServer({
+      configFile: fileURLToPath(new URL('../vite.config.js', import.meta.url)),
+      logLevel: 'error',
+      server: { host: '127.0.0.1', port: 0, strictPort: true },
+    })
+    await server.listen()
+    const proxyURL = `http://127.0.0.1:${server.httpServer.address().port}`
+    await page.context().addCookies(authState.cookies)
+    await page.goto(`${proxyURL}/games`)
+    await page.getByRole('button', { name: 'Log out' }).click()
+    await expect(page).toHaveURL(`${proxyURL}/login`)
+    await expect(page.getByRole('status')).toHaveText('You have signed out.')
+    expect((await page.request.get(`${proxyURL}/api/now`)).status()).toBe(401)
+  } finally {
+    if (server) await server.close()
+    if (previousBackend === undefined) delete process.env.VITE_BACKEND_URL
+    else process.env.VITE_BACKEND_URL = previousBackend
+  }
 })
 
 for (const count of [3, 64]) {
