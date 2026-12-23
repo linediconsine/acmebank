@@ -150,11 +150,16 @@ export default function HanoiBoard({ game, onGameChange }) {
 
   return (
     <div className="hanoi-game">
-      <Notification message={message} />
       <Board game={game} selected={selected} locked={locked} animation={animation} onClickHandler={activateColumn} />
-      <button type="button" className="hanoi-solve" onClick={solve} disabled={locked || game.complete}>
-        Solve
-      </button>
+      <div className="hanoi-actions">
+        <div className="hanoi-feedback">
+          <Notification message={message} />
+          <p className="hanoi-hint">Tap a rod to pick up its top disk, then tap where it goes. Solve plays the next best move.</p>
+        </div>
+        <button type="button" className="hanoi-solve" onClick={solve} disabled={locked || game.complete}>
+          Solve
+        </button>
+      </div>
     </div>
   )
 }

@@ -16,7 +16,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert_match(/hanoi_token=.*HttpOnly/i, Array(response.headers["Set-Cookie"]).join("\n"))
     follow_redirect!
     assert_response :success
-    assert_select "main h1", "Games"
+    assert_select "main h1", "Tower of Hanoi"
     assert_select "#game-root"
     assert_select 'script[type="module"][src="/frontend/game.js"]'
     assert_select 'link[rel="stylesheet"][href="/frontend/game.css"]'

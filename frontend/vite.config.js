@@ -12,7 +12,7 @@ export default defineConfig(({ command }) => ({
     port: 5173,
     strictPort: true,
     proxy: Object.fromEntries(
-      ['/api', '/login', '/register', '/games', '/welcome', '/health', '/assets', '/icon.png', '/icon.svg']
+      ['/api', '/login', '/register', '/games', '/welcome', '/health', '/assets', '/icon.png', '/icon.svg', '/acme-bank-logo.png']
         .map((path) => [path, { target: backend }]),
     ),
   },
