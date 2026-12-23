@@ -94,6 +94,20 @@ while `make dev` is running. The screenshot tests only have macOS baselines,
 so they are skipped on other systems. On Linux, if Chromium fails to start,
 run `cd frontend && npx playwright install-deps chromium` once.
 
+### Healthcheck
+
+```sh
+bin/healthcheck            # or: make healthcheck
+bin/healthcheck --docker   # also build the production image
+```
+
+Run this before merging, especially after a dependency update. It installs
+from the lockfiles (failing if `Gemfile.lock` or `package-lock.json` is out of
+date), does everything `make test` does, then loads all Ruby code and
+precompiles assets with production settings. It stops at the first failure and
+ends with `healthcheck PASSED` or `healthcheck FAILED`. It reinstalls
+`frontend/node_modules`, so stop `make dev` first.
+
 ### Build mode
 
 ```sh
