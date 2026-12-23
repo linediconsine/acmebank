@@ -29,6 +29,11 @@
 - [x] 5.1 Exercise registration, opt-out, randomized play, completion scoring, continuation, restart, and cross-device persistence in English and Spanish using Rails and Playwright; include both desktop and mobile cases and document any environment-dependent gaps.
 - [x] 5.2 Run relevant Rails tests, frontend unit tests and lint/build, Playwright tests, and strict OpenSpec validation; investigate failures and record any checks that cannot be completed.
 
+## 6. Follow-up: Solver Cost and Full-Page Results
+
+- [x] 6.1 Count a move made after solver help as 5, enforced by the service; verify repeated requests, illegal moves, restart, scoring, API and browser behavior.
+- [x] 6.2 Show results in an animated full-page dialog that only Continue leaves, with a transition into the next board; verify focus, Esc, reduced motion, errors, phone and desktop layouts.
+
 ## Workflow follow-up
 
 - Reconcile the canonical-start and fixed-count requirements in the completed but unarchived `rails-hanoi-backend` change with this change before archiving either one.

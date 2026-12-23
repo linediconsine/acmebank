@@ -15,7 +15,7 @@ the browser login page are public.
 | POST | `/api/continue/:round` | After winning round `:round`, start the next level. | JWT |
 | POST | `/api/move/:disk-to-:rod` | Move a topmost disk to rod A, B, or C. | JWT |
 | GET | `/api/now` | Return your saved board and result, creating a game if you have none. | JWT |
-| GET | `/api/solve` | Suggest one optimal next move; does not alter the game. | JWT |
+| GET | `/api/solve` | Suggest one optimal next move; your next move then counts as 5. | JWT |
 | GET | `/api/leaderboard` | Return one page of the ranking. | JWT |
 | GET | `/health` | Check whether the application booted successfully. | Public |
 | GET | `/` or `/login` | Display the browser sign-in form. | Public |

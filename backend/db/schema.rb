@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000002) do
   create_table "games", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "disk_count", null: false
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000001) do
     t.integer "round", default: 1, null: false
     t.text "initial_optimal", null: false
     t.integer "points_awarded"
+    t.boolean "hint_pending", default: false, null: false
     t.index ["user_id"], name: "index_games_on_user_id", unique: true
   end
 

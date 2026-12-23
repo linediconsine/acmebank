@@ -39,9 +39,8 @@ module Api
     end
 
     def solve
-      game = Game.find_by!(user_id: @current_user.id)
-      result = HanoiSolver.new(game.positions).solve
-      render json: { complete: result.distance.zero?, next_move: result.move }
+      solution = Game.hint_for!(@current_user)
+      render json: { complete: solution.distance.zero?, next_move: solution.move }
     end
 
     private

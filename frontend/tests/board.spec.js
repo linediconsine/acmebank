@@ -152,11 +152,11 @@ test('Solve plays one API-recommended move per click and locks during requests',
   release()
   const suggestion = await (await recommendation).json()
   const next = suggestion.next_move
-  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('button', { name: new RegExp(`Rod ${next.to}, bottom to top: ${next.disk}`) })).toBeVisible()
   await expect(solve).toBeEnabled()
   await solve.click()
-  await expect(page.getByText('Moves: 2 · Status: In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 10 · Status: In progress')).toBeVisible()
 })
 
 test('Solve reports failed and stale recommendations without moving a disk', async ({ page }) => {
@@ -184,14 +184,13 @@ test('Solve reaches completion in seven clicks and offers the next level', async
   const solve = page.getByRole('button', { name: 'Solve' })
   for (let count = 1; count <= 7; count++) {
     await solve.click()
-    await expect(page.getByText(`Moves: ${count} · Status: ${count === 7 ? 'Complete' : 'In progress'}`)).toBeVisible()
+    await expect(page.getByText(`Moves: ${count * 5} · Status: ${count === 7 ? 'Complete' : 'In progress'}`)).toBeVisible()
   }
-  await expect(solve).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Restart Game' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /Rod C, bottom to top: 3, 2, 1/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Game complete!' })).toBeFocused()
-  await expect(page.getByText('Points earned: 110')).toBeVisible()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  const results = page.getByRole('dialog', { name: 'Game complete!' })
+  await expect(results.getByRole('button', { name: 'Continue' })).toBeFocused()
+  await expect(results.getByText('Points earned: 22')).toBeVisible()
+  await results.getByRole('button', { name: 'Continue' }).click()
+  await expect(results).toHaveCount(0)
   await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('button', { name: /Rod A, bottom to top: 4, 3, 2, 1/ })).toBeVisible()
   await expect(solve).toBeEnabled()
@@ -201,11 +200,11 @@ test('Restart Game confirms before resetting the saved game', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openGame(page)
   await page.getByRole('button', { name: 'Solve' }).click()
-  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
 
   page.once('dialog', (dialog) => dialog.dismiss())
   await page.getByRole('button', { name: 'Restart Game' }).click()
-  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
 
   page.once('dialog', (dialog) => dialog.accept())
   const restarted = page.waitForResponse('**/api/newGame')

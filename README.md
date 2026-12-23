@@ -7,9 +7,10 @@ for scale assumptions, architecture requirements, and validation work.
 ## Scoring and leaderboard
 
 Every board starts partly scrambled. Solving it in the fewest moves earns 110
-points; extra moves earn less, never below 10. Each win adds one disk (up to
-64) to the next game. Players choose a public nickname when registering and
-can hide from the leaderboard, at sign-up or later in **Settings**.
+points; extra moves earn less, never below 10. A move made with **Solve**
+counts as 5. Each win adds one disk (up to 64) to the next game. Players
+choose a public nickname when registering and can hide from the leaderboard,
+at sign-up or later in **Settings**.
 
 ## Language
 
@@ -59,6 +60,39 @@ Launches **both** the backend (Rails) and the frontend (Vite). Open
 `http://localhost:5173` (not port 3000); edits in `frontend/src/` appear
 instantly, without a build. Stop any running Rails or Vite server first, and
 press Ctrl-C to stop both.
+
+#### Test accounts (local development only)
+
+`make dev` creates these accounts, all with the password `tester`:
+
+| Email | Starting board |
+| --- | --- |
+| `test_initial@tester.com` | First level: 3 disks (or `HANOI_DISKS`) |
+| `test_20@tester.com` | 20 disks |
+| `test_60@tester.com` | 63 disks |
+
+**Every `make dev` resets them**: a new board at that level, zero points,
+default settings. To reset them while the app is running, use:
+
+```sh
+make reset_testing_user
+```
+
+Then reload the page. They are never created outside development, including
+by Docker Compose. The 20- and 63-disk boards are for checking how large boards
+look; finishing one would take about a million moves or more.
+
+### Run all tests
+
+```sh
+make test
+```
+
+Installs anything missing, then runs the Rails tests, React tests, lint,
+build and Playwright tests. It needs Ruby and Node.js as above, and can run
+while `make dev` is running. The screenshot tests only have macOS baselines,
+so they are skipped on other systems. On Linux, if Chromium fails to start,
+run `cd frontend && npx playwright install-deps chromium` once.
 
 ### Build mode
 

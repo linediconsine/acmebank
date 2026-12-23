@@ -68,16 +68,15 @@ test('shows the result only after the winning move has animated', async () => {
   await user.click(screen.getByRole('button', { name: /Goal, Rod C/ }))
 
   await waitFor(() => expect(document.querySelector('.hanoi-disk-moving')).toBeInTheDocument())
-  expect(screen.queryByRole('region', { name: 'Game complete!' })).not.toBeInTheDocument()
-  expect(await screen.findByRole('region', { name: 'Game complete!' })).toBeVisible()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(await screen.findByRole('dialog', { name: 'Game complete!' })).toBeVisible()
 })
 
-test('shows exact points and the leaderboard, and focuses the result', async () => {
+test('shows exact points and the leaderboard in a dialog', async () => {
   stubFetch()
   render(<GameHarness />)
 
-  const results = screen.getByRole('region', { name: 'Game complete!' })
-  expect(within(results).getByRole('heading', { name: 'Game complete!' })).toHaveFocus()
+  const results = screen.getByRole('dialog', { name: 'Game complete!' })
   expect(within(results).getByText('Points earned: 110')).toBeVisible()
   expect(within(results).getByText('Total points: 18446744073709551615')).toBeVisible()
   expect(await within(results).findByRole('rowheader', { name: '<b>Ana</b>' })).toBeVisible()
@@ -99,7 +98,7 @@ test('Continue starts the next level for this round and returns focus to the gam
 
   await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-  await waitFor(() => expect(screen.queryByRole('region', { name: 'Game complete!' })).not.toBeInTheDocument())
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(fetchMock).toHaveBeenCalledWith('/api/continue/1', {
     method: 'POST',
     headers: { 'X-CSRF-Token': 'test-csrf-token' },
@@ -108,14 +107,15 @@ test('Continue starts the next level for this round and returns focus to the gam
   expect(document.activeElement).toHaveClass('hanoi-game')
 })
 
-test('a failed Continue refreshes the saved game so it can be retried', async () => {
+test('a failed Continue refreshes the saved game and explains why in the dialog', async () => {
   const user = userEvent.setup()
   stubFetch({ other: (path) => (path === '/api/now' ? jsonResponse(wonGame) : jsonResponse({}, 500)) })
   render(<GameHarness />)
 
   await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Continue request failed.'))
+  const results = screen.getByRole('dialog')
+  expect(await within(results).findByRole('alert')).toHaveTextContent('Continue request failed.')
   expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
 })
 
@@ -123,7 +123,7 @@ test('shows results in Spanish', async () => {
   stubFetch()
   render(<GameHarness />, { messages: spanish })
 
-  expect(screen.getByRole('region', { name: '¡Juego completado!' })).toBeVisible()
+  expect(screen.getByRole('dialog', { name: '¡Juego completado!' })).toBeVisible()
   expect(screen.getByText('Puntos ganados: 110')).toBeVisible()
   expect(await screen.findByRole('columnheader', { name: 'Jugador' })).toBeVisible()
 })

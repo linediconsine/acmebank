@@ -67,6 +67,13 @@ class GameProgressionApiTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = previous
   end
 
+  test "asking for a solution makes the next move count as five" do
+    get "/api/solve", headers: @headers
+    assert_response :success
+    post "/api/move/1-to-C", headers: @headers
+    assert_equal [ "5", 22 ], response.parsed_body.values_at("move_count", "points_earned")
+  end
+
   test "new rounds are scrambled when scrambling is enabled" do
     assert Rails.configuration.x.scramble_boards
     post "/api/newGame", headers: @headers

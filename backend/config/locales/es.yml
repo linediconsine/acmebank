@@ -70,7 +70,7 @@ es:
     restart_confirm: "¿Reiniciar este juego? Se perderá tu progreso actual."
     restarted: "Juego reiniciado."
     select_disk: "Elige una varilla con un disco."
-    hint: "Toca una varilla para tomar el disco superior y luego toca su destino. Resolver reproduce el siguiente mejor movimiento."
+    hint: "Toca una varilla para tomar el disco superior y luego toca su destino. Resolver reproduce el siguiente mejor movimiento y cuenta como 5 movimientos."
     move_network_refreshed: "Error de conexión. No se pudo confirmar el resultado del movimiento; el tablero se actualizó."
     move_failed_refreshed: "Falló la solicitud de movimiento. No se pudo confirmar el resultado; el tablero se actualizó."
     restart_network_refreshed: "Error de conexión. No se pudo confirmar el reinicio; el tablero se actualizó."

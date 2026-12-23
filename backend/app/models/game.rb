@@ -4,6 +4,8 @@ class Game < ApplicationRecord
   class Conflict < StandardError; end
 
   MAX_DISKS = 64
+  # A move made after asking the solver for help counts as this many moves.
+  HINTED_MOVE_COST = 5
 
   belongs_to :user
 
@@ -57,6 +59,17 @@ class Game < ApplicationRecord
     end
   end
 
+  # Returns the best next move and remembers that it was revealed, so the next
+  # move costs HINTED_MOVE_COST. Asking again before moving adds nothing.
+  def self.hint_for!(user)
+    with_user_lock(user) do
+      game = find_by!(user_id: user.id)
+      solution = HanoiSolver.new(game.positions).solve
+      game.update!(hint_pending: true) if solution.move
+      solution
+    end
+  end
+
   def self.move_for!(user, disk, destination)
     with_user_lock(user) do
       game = find_by!(user_id: user.id)
@@ -74,7 +87,8 @@ class Game < ApplicationRecord
       positions: positions,
       move_count: "0",
       initial_optimal: HanoiSolver.new(positions).solve.distance.to_s,
-      points_awarded: nil
+      points_awarded: nil,
+      hint_pending: false
     )
   end
 
@@ -103,7 +117,8 @@ class Game < ApplicationRecord
     raise InvalidMove unless legal
 
     self.positions = HanoiRules.move(positions, disk, destination)
-    self.move_count = (Integer(move_count, 10) + 1).to_s
+    self.move_count = (Integer(move_count, 10) + (hint_pending? ? HINTED_MOVE_COST : 1)).to_s
+    self.hint_pending = false
     complete? ? save_and_award_points! : save!
   end
 

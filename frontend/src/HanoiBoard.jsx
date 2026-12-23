@@ -3,6 +3,7 @@ import Board from './Board'
 import GameControls from './GameControls'
 import GameResults from './GameResults'
 import { useTranslation } from './translations'
+import { withViewTransition } from './viewTransition'
 
 const ANIMATION_MS = 450
 
@@ -149,8 +150,8 @@ export default function HanoiBoard({ game, onGameChange }) {
   }
 
   // Restart and continue both replace the whole board with a new one from the
-  // server. `action` picks the matching error messages.
-  async function replaceBoard(path, action, successMessage) {
+  // server. `action` picks the matching error messages; `show` displays the board.
+  async function replaceBoard(path, action, successMessage, show = onGameChange) {
     busy.current = true
     setLocked(true)
     setSelected(null)
@@ -174,7 +175,8 @@ export default function HanoiBoard({ game, onGameChange }) {
         return
       }
       if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-      onGameChange(await response.json())
+      const newGame = await response.json()
+      await show(newGame)
       setMessage(t(successMessage))
       busy.current = false
       setLocked(false)
@@ -195,7 +197,8 @@ export default function HanoiBoard({ game, onGameChange }) {
   // Sending the round makes a repeated request harmless.
   function continueGame() {
     if (busy.current) return
-    replaceBoard(`/api/continue/${game.round}`, 'continue', 'continued')
+    replaceBoard(`/api/continue/${game.round}`, 'continue', 'continued',
+      (newGame) => withViewTransition(() => onGameChange(newGame)))
   }
 
   function activateColumn(rod) {
@@ -217,7 +220,7 @@ export default function HanoiBoard({ game, onGameChange }) {
 
   return (
     <div className="hanoi-game" ref={container} tabIndex={-1}>
-      {game.complete && <GameResults game={game} locked={locked} onContinue={continueGame} />}
+      {game.complete && <GameResults game={game} locked={locked} message={message} onContinue={continueGame} />}
       <GameControls game={game} locked={locked} onSolve={solve} onRestart={restart} />
       <div className="hanoi-play-area">
         <Board game={game} selected={selected} locked={locked || game.complete} animation={animation} onClickHandler={activateColumn} />

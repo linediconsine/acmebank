@@ -11,18 +11,20 @@ const languages = [
     locale: 'en-US', width: 1440, ip: '198.51.100.60',
     email: 'Email (required)', password: 'Password (required)', registerPassword: 'Password (required, at least 12 characters)',
     nickname: 'Public nickname', createAccount: 'Create account', signIn: 'Sign in', logOut: 'Log out',
-    solve: 'Solve', restart: 'Restart Game', rodA: 'Rod A', complete: 'Game complete!', earned: 'Points earned: 110',
+    solve: 'Solve', restart: 'Restart Game', rodA: 'Rod A', complete: 'Game complete!', earned: 'Points earned: 22',
     total: (points) => `Total points: ${points}`, continueLabel: 'Continue', leaderboardLink: 'Leaderboard',
     settings: 'Settings', visible: 'Show me on the leaderboard', saveProfile: 'Save profile', saved: 'Profile saved.',
+    reducedMotion: 'no-preference',
   },
   {
     locale: 'es-MX', width: 320, ip: '198.51.100.61',
     email: 'Correo electrónico (obligatorio)', password: 'Contraseña (obligatoria)',
     registerPassword: 'Contraseña (obligatoria, mínimo 12 caracteres)', nickname: 'Apodo público',
     createAccount: 'Crear cuenta', signIn: 'Iniciar sesión', logOut: 'Cerrar sesión', solve: 'Resolver',
-    restart: 'Reiniciar juego', rodA: 'varilla A', complete: '¡Juego completado!', earned: 'Puntos ganados: 110',
+    restart: 'Reiniciar juego', rodA: 'varilla A', complete: '¡Juego completado!', earned: 'Puntos ganados: 22',
     total: (points) => `Puntos totales: ${points}`, continueLabel: 'Continuar', leaderboardLink: 'Clasificación',
     settings: 'Configuración', visible: 'Mostrarme en la clasificación', saveProfile: 'Guardar perfil', saved: 'Perfil guardado.',
+    reducedMotion: 'reduce',
   },
 ]
 
@@ -30,16 +32,16 @@ async function disksOnBoard(page) {
   return page.locator('.hanoi-board [data-disk]').count()
 }
 
-// The Solve button plays one optimal move, so this always earns full marks.
+// The Solve button plays the best move, but each one counts as five, so a board
+// finished only with Solve earns floor(110 / 5) = 22 points.
 async function solveBoard(page, language) {
   const solve = page.getByRole('button', { name: language.solve })
-  const results = page.getByRole('heading', { name: language.complete })
+  const results = page.getByRole('dialog', { name: language.complete })
   for (let clicks = 0; clicks < 40 && !(await results.isVisible()); clicks++) {
     await solve.click()
-    await expect(solve.or(results).first()).toBeVisible()
     await expect.poll(async () => (await results.isVisible()) || solve.isEnabled()).toBe(true)
   }
-  await expect(results).toBeFocused()
+  await expect(results.getByRole('button', { name: language.continueLabel })).toBeFocused()
 }
 
 async function signIn(page, player, language) {
@@ -55,7 +57,7 @@ for (const language of languages) {
       baseURL,
       locale: language.locale,
       viewport: { width: language.width, height: 800 },
-      reducedMotion: 'reduce',
+      reducedMotion: language.reducedMotion,
       extraHTTPHeaders: { 'X-Forwarded-For': language.ip },
       ...videoOptions(testInfo),
     }
@@ -88,16 +90,22 @@ for (const language of languages) {
 
       await solveBoard(page, language)
       await expect(page.getByText(language.earned)).toBeVisible()
-      await expect(page.getByText(language.total(110))).toBeVisible()
+      await expect(page.getByText(language.total(22))).toBeVisible()
       await expect(page.getByRole('rowheader', { name: player.nickname })).toBeVisible()
       await fitsWidth()
+      // The results cover the whole page and only Continue leaves them.
+      const results = page.getByRole('dialog', { name: language.complete })
+      await expect.poll(() => results.boundingBox()).toEqual({ x: 0, y: 0, width: language.width, height: 800 })
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await expect(results).toBeVisible()
 
       // The result is still there after reloading, then Continue adds a disk.
       await page.reload()
       await expect(page.getByText(language.earned)).toBeVisible()
       await page.getByRole('button', { name: language.continueLabel }).focus()
       await page.keyboard.press('Enter')
-      await expect(page.getByRole('heading', { name: language.complete })).toHaveCount(0)
+      await expect(results).toHaveCount(0)
       await expect.poll(() => disksOnBoard(page)).toBe(4)
 
       const second = await otherDevice.newPage()

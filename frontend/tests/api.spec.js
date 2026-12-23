@@ -56,7 +56,7 @@ async function solveGame(request, headers, board) {
     const before = await request.get('/api/now', { headers })
     expect(before.status()).toBe(200)
     expect(await before.json()).toEqual(board)
-    board = await move(request, headers, disk, to, ++count)
+    board = await move(request, headers, disk, to, (count += 5))
     expect(board.rods[to].at(-1)).toBe(disk)
   }
 
@@ -123,15 +123,15 @@ test('register, log in, play and solve both game scenarios', async ({ request })
   expect(board.rods).toEqual({ A: [3], B: [1], C: [2] })
   await test.step('solve the first game and verify its saved result', async () => {
     const solved = await solveGame(request, headers, board)
-    // Nine moves where seven were optimal: floor(110 × 7 / 9).
+    // Two manual moves, then seven solver moves at five each: floor(110 × 7 / 37).
     await expectSolved(request, headers, solved, {
-      ...initialBoard, rods: { A: [], B: [], C: [3, 2, 1] }, move_count: '9', points_earned: 85, total_score: '85',
+      ...initialBoard, rods: { A: [], B: [], C: [3, 2, 1] }, move_count: '37', points_earned: 20, total_score: '20',
     })
   })
 
   const restart = await request.post('/api/newGame', { headers })
   expect(restart.status()).toBe(409)
-  const fourDisks = { ...initialBoard, disk_count: 4, rods: { A: [4, 3, 2, 1], B: [], C: [] }, round: 2, total_score: '85' }
+  const fourDisks = { ...initialBoard, disk_count: 4, rods: { A: [4, 3, 2, 1], B: [], C: [] }, round: 2, total_score: '20' }
   for (let attempt = 0; attempt < 2; attempt++) {
     const next = await request.post('/api/continue/1', { headers })
     expect(next.status()).toBe(200)
@@ -151,9 +151,9 @@ test('register, log in, play and solve both game scenarios', async ({ request })
   expect(await unchanged.json()).toEqual(board)
   await test.step('solve the next level and add its points', async () => {
     const solved = await solveGame(request, headers, board)
-    // Seventeen moves where fifteen were optimal: floor(110 × 15 / 17).
+    // Two manual moves, then fifteen solver moves at five each: floor(110 × 15 / 77).
     await expectSolved(request, headers, solved, {
-      ...fourDisks, rods: { A: [], B: [], C: [4, 3, 2, 1] }, move_count: '17', points_earned: 97, total_score: '182',
+      ...fourDisks, rods: { A: [], B: [], C: [4, 3, 2, 1] }, move_count: '77', points_earned: 21, total_score: '41',
     })
   })
 

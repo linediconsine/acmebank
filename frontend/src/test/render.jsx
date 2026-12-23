@@ -30,7 +30,7 @@ export const english = {
   restart_confirm: 'Restart this game? Your current progress will be lost.',
   restarted: 'Game restarted.',
   select_disk: 'Choose a rod with a disk.',
-  hint: 'Tap a rod to pick up its top disk, then tap where it goes. Solve plays the next best move.',
+  hint: 'Tap a rod to pick up its top disk, then tap where it goes. Solve plays the next best move and counts as 5 moves.',
   move_network_refreshed: 'Network error. The move outcome was uncertain; the board has been refreshed.',
   move_failed_refreshed: 'Move request failed. The move outcome was uncertain; the board has been refreshed.',
   restart_network_refreshed: 'Network error. The restart outcome was uncertain; the board has been refreshed.',

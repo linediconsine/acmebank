@@ -54,8 +54,19 @@ Completion, points, and the cumulative total SHALL be committed atomically. A co
 - **WHEN** saving the completion or its score fails
 - **THEN** neither a partial score nor a completed game without its result is committed
 
+### Requirement: Charge for solver help
+After a player asks for the best next move, their next accepted move SHALL count as 5 moves for scoring and display. Asking again before moving SHALL NOT add to that charge, and starting a new board SHALL discard an unused one.
+
+#### Scenario: Solve button
+- **WHEN** a player uses Solve on an unfinished board
+- **THEN** the board shows the move and the move count increases by 5
+
+#### Scenario: Help without the button
+- **WHEN** an API client requests the solution and then submits any legal move
+- **THEN** that move counts as 5
+
 ### Requirement: Display results and continue
-On completion, the player SHALL see the game's earned points, cumulative points, and the leaderboard until choosing to continue. Continuing SHALL start the next randomized game with one more disk, capped at 64; it SHALL NOT require a second start action.
+On completion, the player SHALL see the game's earned points, cumulative points, and the leaderboard in a view covering the whole page until choosing to continue. Its appearance and departure SHALL be animated unless reduced motion is requested. Continuing SHALL start the next randomized game with one more disk, capped at 64; it SHALL NOT require a second start action.
 
 #### Scenario: Continue after a win
 - **WHEN** a player continues after completing a three-disk game

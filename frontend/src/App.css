@@ -174,20 +174,6 @@
 
 .hanoi-hint { margin: 0; }
 
-.game-results {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-  padding: 1rem;
-  border: 1px solid var(--gold);
-  border-radius: 1rem;
-  background: #fff6e0;
-  color: var(--deep-navy);
-}
-
-.game-results h2 { margin-block: 0; font-size: 1.5rem; }
-.game-results h3 { margin-block: 1.25rem 0.5rem; font-size: 1.125rem; }
-.game-results-total { font-weight: 700; overflow-wrap: anywhere; }
-
 .leaderboard table {
   inline-size: 100%;
   border-collapse: collapse;

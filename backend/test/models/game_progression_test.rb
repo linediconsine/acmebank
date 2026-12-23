@@ -73,6 +73,32 @@ class GameProgressionTest < ActiveSupport::TestCase
     assert_equal 64, Game.continue_for!(@user, 1).disk_count
   end
 
+  test "a move made after asking for a hint counts as five" do
+    start_game(@user, 2)
+    2.times { Game.hint_for!(@user) }
+
+    assert_raises(Game::InvalidMove) { Game.move_for!(@user, 2, "B") }
+    assert_equal "5", Game.move_for!(@user, 1, "B").move_count
+    assert_equal "6", Game.move_for!(@user, 2, "C").move_count
+  end
+
+  test "solving entirely with hints earns far fewer points" do
+    start_game(@user, 2)
+    [ [ 1, "B" ], [ 2, "C" ], [ 1, "C" ] ].each do |disk, rod|
+      Game.hint_for!(@user)
+      Game.move_for!(@user, disk, rod)
+    end
+
+    assert_equal [ "15", 22 ], @user.game.reload.values_at(:move_count, :points_awarded)
+  end
+
+  test "a new board forgets an unused hint" do
+    start_game(@user, 2)
+    Game.hint_for!(@user)
+
+    assert_not Game.restart_for!(@user, 2).hint_pending
+  end
+
   test "a game finished before scoring existed earns nothing but can continue" do
     start_game(@user, 3).update!(positions: "CCC")
 

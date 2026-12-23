@@ -14,7 +14,7 @@ The published board spec remains applicable. The completed but unarchived `rails
 - Limit leaderboard data exposure and response size.
 
 **Non-Goals:**
-- Changing the optimal-move solver or penalizing use of the existing Solve control.
+- Changing the optimal-move solver.
 - Public access without sign-in, historical analytics, global score resets, or choosing a disk count in requests.
 
 ## Decisions
@@ -30,6 +30,14 @@ Generate exactly `n + 2` random legal moves from the original stack, with the pl
 ### Calculate points on the server
 
 Use exact integer arithmetic: `max(10, min(110, (110 * initial_optimal) / player_moves))`, where division truncates positive integers. Never accept points or optimal distance from a client. Preserve large move counts and total scores as exact values across SQLite, PostgreSQL, JSON, and JavaScript; serialize potentially large values as decimal strings and sort nonnegative canonical decimal totals by length and then lexicographically if stored as text. The initial board is unfinished, so its optimal distance and a successful completion's move count are positive. Keep score and progression independent of leaderboard visibility.
+
+### Charge solver help on the server
+
+Requesting a solution marks the game; the next accepted move adds 5 to the move count and clears the mark. Enforcing this in the service means the API cannot be used to get free help. The cost: `GET /api/solve` now writes that one flag (the board is untouched, and the SameSite=Strict cookie prevents cross-site triggering). A separate solve-and-move POST endpoint was rejected to keep the existing API shape.
+
+### Full-page results
+
+Show results in a native modal `<dialog>` so focus and page inertness come from the browser; Esc is ignored because only Continue may leave. Entry uses CSS animations; departure uses a view transition, which can animate an element that is being removed and degrades to an instant change where unsupported.
 
 ### Integrate explicit continuation and restart
 

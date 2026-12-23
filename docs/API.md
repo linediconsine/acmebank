@@ -140,6 +140,8 @@ Every new board starts from all disks on A and applies `disk_count + 2` random l
 
 Completing a board awards `floor(110 × optimal / moves)`, kept between 10 and 110, where `optimal` is the shortest solution from the board's starting position. Points are added to `total_score` exactly once; further moves on a completed board are rejected.
 
+A move made after calling `GET /api/solve` adds **5** to `move_count` instead of 1, so relying on the solver earns fewer points (about 22 for a board solved only that way).
+
 ## POST `/api/newGame`
 
 Deal a new board at your current level, discarding an unfinished one without points (or create your first game). No query or JSON body parameters are accepted.
@@ -213,7 +215,7 @@ curl -sS http://localhost:3000/api/now \
 
 ## GET `/api/solve`
 
-Return one legal move on a shortest path from the current board to the goal of all disks on C. This does not modify the game and does not generate a full solution.
+Return one legal move on a shortest path from the current board to the goal of all disks on C. The board does not change and no full solution is generated, but the service remembers that help was given: your next move counts as 5 (asking again before moving adds nothing).
 
 **Success:** `200 OK`, for example:
 
