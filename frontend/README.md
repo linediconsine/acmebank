@@ -52,3 +52,11 @@ from the same origin; the Vite development server and its CSP exceptions are
 not used. See the [backend deployment notes](../backend/README.md).
 
 Run `npm run lint` to check the frontend.
+
+## Visual snapshots
+
+Run `npm run build` followed by `npx playwright test tests/snapshots.spec.js`
+to compare the board against generic desktop, tablet, and smartphone screenshots
+in portrait and landscape in `tests/Snapshots/`. Tablet and smartphone views
+are emulated in Chromium. Snapshots are platform-specific; after reviewing intentional visual changes, regenerate them
+on the target platform with `npx playwright test tests/snapshots.spec.js --update-snapshots`.

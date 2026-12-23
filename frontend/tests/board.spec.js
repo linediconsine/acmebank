@@ -28,6 +28,8 @@ test.beforeAll(async ({ browser, playwright, baseURL }) => {
 })
 
 async function openGame(page, board) {
+  // Keep this suite's requests separate from the API tests' per-IP rate limit.
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '198.51.100.1' })
   await page.context().addCookies(authState.cookies)
   const reset = await page.request.post('/api/newGame', { headers: { Authorization: authorization } })
   expect(reset.status()).toBe(201)
