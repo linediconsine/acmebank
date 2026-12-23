@@ -1,0 +1,118 @@
+/* A full-page card with the result of the board just completed. */
+.game-results {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 1.5rem 1rem 3rem;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(circle at 50% 15%, #16705f, var(--deep-navy) 65%);
+  color: var(--white);
+  text-align: center;
+}
+
+.game-results-content {
+  position: relative;
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+.game-results h2 {
+  margin-block: 2rem 0.5rem;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.game-results h3 { margin-block: 2.5rem 0.75rem; }
+.game-results-points { font-size: clamp(1.5rem, 6vw, 2.25rem); font-weight: 800; color: var(--gold); }
+.game-results-total { margin-block: 0 1.5rem; font-size: 1.125rem; overflow-wrap: anywhere; }
+.game-results-message,
+.game-results .error { color: #ffd2d2; }
+
+.game-results .game-results-continue {
+  padding-inline: 3rem;
+  background: var(--gold);
+  color: var(--deep-navy);
+  font-size: 1.25rem;
+}
+
+.game-results :focus-visible { outline-color: var(--white); }
+
+/* Disk-shaped confetti, spread and staggered by each piece's index. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  inset-block-start: -2rem;
+  inset-inline-start: calc(var(--piece) * 7.2%);
+  inline-size: 1.75rem;
+  block-size: 0.6rem;
+  border-radius: 999px;
+  background: var(--gold);
+  animation: confetti-fall 2.4s ease-in both;
+  animation-delay: calc(var(--piece) * 60ms);
+}
+
+.confetti span:nth-child(even) { animation-delay: calc(var(--piece) * 60ms + 500ms); }
+
+.confetti span:nth-child(3n + 2) { background: #4fd1b5; }
+.confetti span:nth-child(3n) { background: var(--white); }
+
+/* Entry: the card opens from the centre, then its content rises into place. */
+.game-results[open] { animation: results-reveal 700ms ease-out; }
+.game-results[open] .game-results-content > * { animation: results-rise 500ms ease-out both; }
+.game-results[open] .game-results-content > :nth-child(1) { animation-delay: 250ms; }
+.game-results[open] .game-results-content > :nth-child(2) { animation-delay: 400ms; }
+.game-results[open] .game-results-content > :nth-child(3) { animation-delay: 500ms; }
+.game-results[open] .game-results-content > :nth-child(n + 4) { animation-delay: 600ms; }
+
+@keyframes results-reveal {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(150% at 50% 50%); }
+}
+
+@keyframes results-rise {
+  from { opacity: 0; transform: translateY(2rem) scale(0.95); }
+}
+
+@keyframes confetti-fall {
+  to { transform: translateY(110vh) rotate(540deg); }
+}
+
+/* Continue: the card flies away, revealing the new board. */
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: results-leave 600ms ease-in both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: board-arrive 600ms ease-out both;
+}
+
+@keyframes results-leave {
+  to { opacity: 0; transform: translateY(-100%) rotate(-8deg) scale(0.7); }
+}
+
+@keyframes board-arrive {
+  from { opacity: 0.2; transform: scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-results[open],
+  .game-results[open] .game-results-content > * { animation: none; }
+
+  .confetti { display: none; }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}

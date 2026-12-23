@@ -1,39 +1,40 @@
-import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { newPlayer } from './players'
 
 let authState
 let authorization
 
-test.beforeAll(async ({ browser, playwright, baseURL }) => {
-  const request = await playwright.request.newContext({ baseURL })
-  const credentials = {
-    email: `board-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
-  const registration = await request.post('/api/register', { data: credentials })
+async function registerAndSignIn(browser, request, baseURL, extraHTTPHeaders = {}) {
+  const credentials = newPlayer('board')
+  const registration = await request.post('/games/api/register', { data: credentials, headers: extraHTTPHeaders })
   expect(registration.status()).toBe(201)
-  const apiLogin = await request.post('/api/login', { data: credentials })
+  const apiLogin = await request.post('/games/api/login', { data: credentials, headers: extraHTTPHeaders })
   expect(apiLogin.status()).toBe(200)
-  authorization = `Bearer ${(await apiLogin.json()).token}`
-  const context = await browser.newContext({ baseURL })
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders })
   const page = await context.newPage()
-  await page.goto('/login')
+  await page.goto('/games/login')
   await page.getByLabel('Email (required)').fill(credentials.email)
   await page.getByLabel('Password (required)').fill(credentials.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/\/games$/)
-  authState = await context.storageState()
+  await expect(page).toHaveURL(/\/games\/?$/)
+  const state = await context.storageState()
   await context.close()
+  return { state, authorization: `Bearer ${(await apiLogin.json()).token}` }
+}
+
+test.beforeAll(async ({ browser, playwright, baseURL }) => {
+  const request = await playwright.request.newContext({ baseURL })
+  ;({ state: authState, authorization } = await registerAndSignIn(browser, request, baseURL))
   await request.dispose()
 })
 
-async function openGame(page, board) {
+async function openGame(page, board, player = { state: authState, authorization }) {
   // Keep this suite's requests separate from the API tests' per-IP rate limit.
   await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '198.51.100.1' })
-  await page.context().addCookies(authState.cookies)
-  const reset = await page.request.post('/api/newGame', { headers: { Authorization: authorization } })
+  await page.context().addCookies(player.state.cookies)
+  const reset = await page.request.post('/games/api/newGame', { headers: { Authorization: player.authorization } })
   expect(reset.status()).toBe(201)
   if (board) await page.route('**/api/now', (route) => route.fulfill({ json: board }))
   await page.goto('/games')
@@ -43,7 +44,7 @@ async function openGame(page, board) {
 test('sign-in and registration show the bank branding on desktop and mobile', async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(viewport)
-    for (const [path, button] of [['/login', 'Sign in'], ['/register', 'Create account']]) {
+    for (const [path, button] of [['/games/login', 'Sign in'], ['/games/register', 'Create account']]) {
       await page.goto(path)
       const logo = page.getByRole('img', { name: 'Acme Bank' })
       await expect(logo).toBeVisible()
@@ -55,19 +56,50 @@ test('sign-in and registration show the bank branding on desktop and mobile', as
   }
 })
 
-test('Log out appears beside the logo and ends the browser session', async ({ page }) => {
+test('phones centre the logo, titles and menu', async ({ page }) => {
   await openGame(page)
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }]) {
-    await page.setViewportSize(viewport)
-    const logo = await page.getByRole('img', { name: 'Acme Bank' }).boundingBox()
-    const logout = await page.getByRole('button', { name: 'Log out' }).boundingBox()
-    expect(logo.x + logo.width).toBeLessThanOrEqual(logout.x)
-    expect(logout.x + logout.width).toBeLessThanOrEqual(viewport.width)
+  // Wide enough that anything left or right aligned is visibly off centre.
+  await page.setViewportSize({ width: 600, height: 900 })
+  // Measures the content itself, since a heading's box spans the whole row.
+  const offCentre = (selector) => page.locator(selector).evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const content = element.matches('img') ? element.getBoundingClientRect() : range.getBoundingClientRect()
+    const panel = element.closest('.panel').getBoundingClientRect()
+    return Math.abs((content.left + content.right) / 2 - (panel.left + panel.right) / 2)
+  })
+
+  for (const selector of ['.brand-logo', 'h1', '.app-navigation']) {
+    expect(await offCentre(selector), selector).toBeLessThanOrEqual(2)
   }
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.context().clearCookies()
+  await page.goto('/games/login')
+  for (const selector of ['.brand-logo', 'h1']) {
+    expect(await offCentre(selector), `sign-in ${selector}`).toBeLessThanOrEqual(2)
+  }
+})
+
+test('Log out is beside the logo on wide screens and on Settings on phones, and ends the session', async ({ page }) => {
+  await openGame(page)
+  const logout = page.getByRole('button', { name: 'Log out' })
+  const logo = page.getByRole('img', { name: 'Acme Bank' })
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const desktopLogo = await logo.boundingBox()
+  expect(desktopLogo.x + desktopLogo.width).toBeLessThanOrEqual((await logout.boundingBox()).x)
+
+  // A wide phone, where there is room for the logo to be visibly off centre.
+  await page.setViewportSize({ width: 600, height: 900 })
+  await expect(logout).toBeHidden()
+  const panel = await page.locator('.games-panel').boundingBox()
+  const phoneLogo = await logo.boundingBox()
+  expect(Math.abs((phoneLogo.x + phoneLogo.width / 2) - (panel.x + panel.width / 2))).toBeLessThanOrEqual(2)
+
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await logout.click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toHaveText('You have signed out.')
-  expect((await page.request.get('/api/now')).status()).toBe(401)
+  expect((await page.request.get('/games/api/now')).status()).toBe(401)
 })
 
 test('Log out redirects through the Vite development proxy', async ({ page, baseURL }) => {
@@ -85,9 +117,9 @@ test('Log out redirects through the Vite development proxy', async ({ page, base
     await page.context().addCookies(authState.cookies)
     await page.goto(`${proxyURL}/games`)
     await page.getByRole('button', { name: 'Log out' }).click()
-    await expect(page).toHaveURL(`${proxyURL}/login`)
+    await expect(page).toHaveURL(`${proxyURL}/games/login`)
     await expect(page.getByRole('status')).toHaveText('You have signed out.')
-    expect((await page.request.get(`${proxyURL}/api/now`)).status()).toBe(401)
+    expect((await page.request.get(`${proxyURL}/games/api/now`)).status()).toBe(401)
   } finally {
     if (server) await server.close()
     if (previousBackend === undefined) delete process.env.VITE_BACKEND_URL
@@ -105,7 +137,7 @@ for (const count of [3, 64]) {
       complete: false,
     })
 
-    await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+    await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
     await expect(page.locator('.hanoi-board [data-rod]')).toHaveCount(3)
     const rendered = page.locator('[data-rod="A"] [data-disk]')
     await expect(rendered).toHaveCount(count)
@@ -127,7 +159,7 @@ test('preserves loading and completed game summary', async ({ page }) => {
   await expect(page.getByText('Loading your game…')).toBeVisible()
   release()
   await opened
-  await expect(page.getByText('Moves: 7 · Complete')).toBeVisible()
+  await expect(page.getByText('Moves: 7 · Status: Complete')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Solve' })).toBeDisabled()
 })
 
@@ -151,11 +183,11 @@ test('Solve plays one API-recommended move per click and locks during requests',
   release()
   const suggestion = await (await recommendation).json()
   const next = suggestion.next_move
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('button', { name: new RegExp(`Rod ${next.to}, bottom to top: ${next.disk}`) })).toBeVisible()
   await expect(solve).toBeEnabled()
   await solve.click()
-  await expect(page.getByText('Moves: 2 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 10 · Status: In progress')).toBeVisible()
 })
 
 test('Solve reports failed and stale recommendations without moving a disk', async ({ page }) => {
@@ -171,23 +203,27 @@ test('Solve reports failed and stale recommendations without moving a disk', asy
   await solve.click()
   await expect(page.getByRole('status')).toContainText('does not match the board')
   await expect(solve).toBeDisabled()
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
 })
 
-test('Solve reaches completion in seven clicks and then becomes disabled', async ({ page }) => {
+test('Solve reaches completion in seven clicks and offers the next level', async ({ page, browser, request, baseURL }) => {
+  // Winning changes the player's level, so this test uses its own account.
+  const player = await registerAndSignIn(browser, request, baseURL, { 'X-Forwarded-For': '198.51.100.3' })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openGame(page)
+  await openGame(page, undefined, player)
   const solve = page.getByRole('button', { name: 'Solve' })
   for (let count = 1; count <= 7; count++) {
     await solve.click()
-    await expect(page.getByText(`Moves: ${count} · ${count === 7 ? 'Complete' : 'In progress'}`)).toBeVisible()
+    await expect(page.getByText(`Moves: ${count * 5} · Status: ${count === 7 ? 'Complete' : 'In progress'}`)).toBeVisible()
   }
-  await expect(solve).toBeDisabled()
-  await expect(page.getByRole('button', { name: /Rod C, bottom to top: 3, 2, 1/ })).toBeVisible()
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: 'Restart Game' }).click()
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  const results = page.getByRole('dialog', { name: 'Game complete!' })
+  await expect(results.getByRole('button', { name: 'Continue' })).toBeFocused()
+  await expect(results.getByText('Points earned: 22')).toBeVisible()
+  await results.getByRole('button', { name: 'Continue' }).click()
+  await expect(results).toHaveCount(0)
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Rod A, bottom to top: 4, 3, 2, 1/ })).toBeVisible()
   await expect(solve).toBeEnabled()
 })
 
@@ -195,11 +231,11 @@ test('Restart Game confirms before resetting the saved game', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openGame(page)
   await page.getByRole('button', { name: 'Solve' }).click()
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
 
   page.once('dialog', (dialog) => dialog.dismiss())
   await page.getByRole('button', { name: 'Restart Game' }).click()
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 5 · Status: In progress')).toBeVisible()
 
   page.once('dialog', (dialog) => dialog.accept())
   const restarted = page.waitForResponse('**/api/newGame')
@@ -207,11 +243,11 @@ test('Restart Game confirms before resetting the saved game', async ({ page }) =
   const response = await restarted
   expect(response.status()).toBe(201)
   expect(response.request().headers()['x-csrf-token']).toBe(await page.locator('meta[name="csrf-token"]').getAttribute('content'))
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Game restarted.')
   await expect(page.getByRole('button', { name: /Rod A, bottom to top: 3, 2, 1/ })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
 })
 
 test('Restart Game locks controls and refreshes the board after an uncertain response', async ({ page }) => {
@@ -269,7 +305,7 @@ test('mouse selection, cancellation, and empty-source feedback', async ({ page }
   expect(moves).toBe(0)
   await a.click()
   await b.click()
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   expect(moves).toBe(1)
 })
 
@@ -285,7 +321,7 @@ test('the tower and its label form one selectable column', async ({ page }) => {
   await expect(start).toHaveAttribute('aria-pressed', 'false')
   await start.locator('svg').click()
   await spare.locator('svg').click()
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
 })
 
 test('keyboard selection, cancellation, and move', async ({ page }) => {
@@ -299,7 +335,7 @@ test('keyboard selection, cancellation, and move', async ({ page }) => {
   await page.keyboard.press('Space')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
 })
 
 test('submits the top disk with CSRF and preserves the board on a real invalid move', async ({ page }) => {
@@ -311,7 +347,7 @@ test('submits the top disk with CSRF and preserves the board on a real invalid m
   const response = await accepted
   expect(response.status()).toBe(200)
   expect(response.request().headers()['x-csrf-token']).toBe(token)
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('button', { name: /Rod B, bottom to top: 1/ })).toBeVisible()
 
   const rejected = page.waitForResponse('**/api/move/2-to-B')
@@ -319,7 +355,7 @@ test('submits the top disk with CSRF and preserves the board on a real invalid m
   await page.getByRole('button', { name: /Rod B,/ }).click()
   expect((await rejected).status()).toBe(422)
   await expect(page.getByRole('status')).toHaveText('Move not valid')
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   await expect(page.getByRole('button', { name: /Rod A, bottom to top: 3, 2/ })).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('button', { name: /Rod B, bottom to top: 1/ })).toBeVisible()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
@@ -337,7 +373,7 @@ test('locks input during the request and accepted animation', async ({ page }) =
   await page.getByRole('button', { name: /Rod B,/ }).click()
   await expect(page.getByRole('button', { name: /Rod A,/ })).toBeDisabled()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
   release()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(1)
   await expect(page.getByRole('button', { name: /Rod C,/ })).toBeDisabled()
@@ -350,7 +386,7 @@ test('locks input during the request and accepted animation', async ({ page }) =
     return Math.abs((moved.left + moved.width / 2) - (destination.left + destination.width / 2))
   })
   expect(alignment).toBeLessThan(2)
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Rod C,/ })).toBeEnabled()
 })
@@ -360,7 +396,7 @@ test('reduced motion commits an accepted move without animation', async ({ page 
   await openGame(page)
   await page.getByRole('button', { name: /Rod A,/ }).click()
   await page.getByRole('button', { name: /Rod B,/ }).click()
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Rod C,/ })).toBeEnabled()
 })
@@ -375,7 +411,7 @@ test('refreshes authoritative state after a lost response without animating', as
   await page.getByRole('button', { name: /Rod B,/ }).click()
   await expect(page.getByRole('status')).toContainText('Network error.')
   await expect(page.getByRole('status')).toContainText('board has been refreshed')
-  await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Rod C,/ })).toBeEnabled()
 })
@@ -390,7 +426,7 @@ test('locks the board if a network error and refresh both fail', async ({ page }
   await expect(page.getByRole('status')).toContainText('Reload the page before playing again.')
   await expect(page.locator('.hanoi-disk-moving')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Rod A,/ })).toBeDisabled()
-  await expect(page.getByText('Moves: 0 · In progress')).toBeVisible()
+  await expect(page.getByText('Moves: 0 · Status: In progress')).toBeVisible()
 })
 
 test('reports expired sessions and unexpected server errors distinctly', async ({ page }) => {
@@ -413,6 +449,12 @@ test('exposes rod state, visible tab focus, and polite toast announcements', asy
   await openGame(page)
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Log out' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Game', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Leaderboard' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Solve' })).toBeFocused()
   await page.keyboard.press('Tab')
@@ -502,7 +544,7 @@ test.describe('touch', () => {
     expect(moves).toBe(0)
     await a.tap()
     await b.tap()
-    await expect(page.getByText('Moves: 1 · In progress')).toBeVisible()
+    await expect(page.getByText('Moves: 1 · Status: In progress')).toBeVisible()
     expect(moves).toBe(1)
   })
 })

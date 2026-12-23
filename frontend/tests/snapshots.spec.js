@@ -1,24 +1,22 @@
-import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { newPlayer } from './players'
+import { videoOptions } from './video'
 
 let storageState
 
 test.beforeAll(async ({ browser, playwright, baseURL }) => {
-  const credentials = {
-    email: `snapshots-${randomUUID()}@example.test`,
-    password: 'a secure test password',
-  }
+  const credentials = newPlayer('snapshots')
   const request = await playwright.request.newContext({ baseURL })
-  expect((await request.post('/api/register', { data: credentials })).status()).toBe(201)
+  expect((await request.post('/games/api/register', { data: credentials })).status()).toBe(201)
   await request.dispose()
 
   const context = await browser.newContext({ baseURL })
   const page = await context.newPage()
-  await page.goto('/login')
+  await page.goto('/games/login')
   await page.getByLabel('Email (required)').fill(credentials.email)
   await page.getByLabel('Password (required)').fill(credentials.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/\/games$/)
+  await expect(page).toHaveURL(/\/games\/?$/)
   storageState = await context.storageState()
   await context.close()
 })
@@ -33,13 +31,14 @@ const profiles = [
 ]
 
 for (const [name, profile] of profiles) {
-  test(`board snapshot: ${name}`, async ({ browser, baseURL }) => {
+  test(`board snapshot: ${name}`, async ({ browser, baseURL }, testInfo) => {
     const context = await browser.newContext({
       ...profile,
       baseURL,
       storageState,
       // Keep snapshot requests separate from other suites' per-IP rate limits.
       extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.2' },
+      ...videoOptions(testInfo),
     })
     try {
       const page = await context.newPage()

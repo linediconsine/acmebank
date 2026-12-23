@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import HanoiBoard from './HanoiBoard'
+import { render, spanish } from './test/render'
 
 const initialGame = {
   disk_count: 3,
@@ -66,7 +67,7 @@ test('submits a move with CSRF protection and displays the authoritative board',
   await waitFor(() => {
     expect(screen.getByText('1', { selector: '.game-stat strong' })).toBeVisible()
   })
-  expect(fetchMock).toHaveBeenCalledWith('/api/move/1-to-B', {
+  expect(fetchMock).toHaveBeenCalledWith('/games/api/move/1-to-B', {
     method: 'POST',
     headers: { 'X-CSRF-Token': 'test-csrf-token' },
   })
@@ -84,6 +85,17 @@ test('keeps the board unchanged when the server rejects a move', async () => {
   expect(await screen.findByRole('status')).toHaveTextContent('Move not valid')
   expect(screen.getByRole('button', { name: /Start, Rod A, bottom to top: 3, 2, 1/ })).toBeEnabled()
   expect(screen.getByRole('button', { name: /Spare, Rod B, bottom to top: empty/ })).toBeEnabled()
+})
+
+test('announces rods and invalid moves in Spanish', async () => {
+  const user = userEvent.setup()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ error: 'Invalid move' }, 422)))
+  render(<GameHarness />, { messages: spanish })
+
+  await user.click(screen.getByRole('button', { name: /Inicio, varilla A, de abajo hacia arriba: 3, 2, 1/ }))
+  await user.click(screen.getByRole('button', { name: /Auxiliar, varilla B, de abajo hacia arriba: vacía/ }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Movimiento no válido')
+  expect(screen.getByRole('button', { name: 'Resolver' })).toBeVisible()
 })
 
 test('uses the solver recommendation to make one move', async () => {
@@ -105,8 +117,8 @@ test('uses the solver recommendation to make one move', async () => {
   await user.click(screen.getByRole('button', { name: 'Solve' }))
 
   expect(await screen.findByText('1', { selector: '.game-stat strong' })).toBeVisible()
-  expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/solve')
-  expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/move/1-to-C', expect.any(Object))
+  expect(fetchMock).toHaveBeenNthCalledWith(1, '/games/api/solve')
+  expect(fetchMock).toHaveBeenNthCalledWith(2, '/games/api/move/1-to-C', expect.any(Object))
 })
 
 test('locks the controls and reports expired authentication', async () => {

@@ -58,16 +58,13 @@
   color: var(--deep-navy);
 }
 
-.game-stat-label,
-.game-stat-status::before {
+.game-stat-label {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--slate);
 }
-
-.game-stat-status::before { content: 'Status'; }
 
 .game-stat strong {
   font-size: 1.125rem;
@@ -176,6 +173,37 @@
 }
 
 .hanoi-hint { margin: 0; }
+
+.leaderboard table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  color: var(--deep-navy);
+}
+
+.leaderboard th,
+.leaderboard td {
+  padding: 0.5rem;
+  border-block-end: 1px solid #dce5e2;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Only nicknames wrap; the player column takes the remaining width. */
+.leaderboard tbody th { white-space: normal; overflow-wrap: anywhere; }
+.leaderboard thead th:nth-child(2) { inline-size: 100%; }
+
+.leaderboard td:last-child,
+.leaderboard th:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+
+.leaderboard-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
 
 .hanoi-disk { transition: transform 150ms ease-out; }
 .hanoi-disk-lifted { transform: translateY(-12px); }

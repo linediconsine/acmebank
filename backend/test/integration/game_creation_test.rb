@@ -2,17 +2,21 @@ require "test_helper"
 
 class GameCreationTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "user@example.com", password: "a secure password")
-    @other = User.create!(email: "other@example.com", password: "a secure password")
+    @user = create_user(email: "user@example.com")
+    @other = create_user(email: "other@example.com")
     @headers = { "Authorization" => "Bearer #{JwtToken.issue(@user)}" }
     @previous_size = Rails.configuration.x.hanoi_disks
     Rails.configuration.x.hanoi_disks = 3
+    Rails.configuration.x.scramble_boards = false
   end
 
-  teardown { Rails.configuration.x.hanoi_disks = @previous_size }
+  teardown do
+    Rails.configuration.x.hanoi_disks = @previous_size
+    Rails.configuration.x.scramble_boards = true
+  end
 
   test "creates and replaces one game per user" do
-    Game.start_for!(@other, 2)
+    start_game(@other, 2)
     post "/api/newGame", headers: @headers, as: :json
     assert_response :created
     assert_equal({ "A" => [3, 2, 1], "B" => [], "C" => [] }, response.parsed_body["rods"])
@@ -38,20 +42,20 @@ class GameCreationTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects a user-supplied count without changing the existing game" do
-    game = Game.start_for!(@user, 3)
+    game = start_game(@user, 3)
     post "/api/newGame", params: { disks: 64 }, headers: @headers, as: :json
     assert_response :unprocessable_entity
     assert_equal game.attributes, game.reload.attributes
   end
 
-  test "a setting change does not change a saved game" do
-    Game.start_for!(@user, 3)
+  test "the configured count only applies to the first game" do
+    start_game(@user, 3)
     Rails.configuration.x.hanoi_disks = 64
     get "/api/now", headers: @headers
     assert_response :success
     assert_equal 3, response.parsed_body["disk_count"]
     post "/api/newGame", headers: @headers, as: :json
     assert_response :created
-    assert_equal 64, response.parsed_body["disk_count"]
+    assert_equal 3, response.parsed_body["disk_count"]
   end
 end

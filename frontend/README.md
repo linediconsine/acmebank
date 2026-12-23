@@ -6,6 +6,27 @@ destination with a mouse, touch, or keyboard to move its top disk. The Start,
 Spare, and Goal towers and labels are selectable. Select the source again to
 cancel. The server validates each move.
 Select Solve to play one optimal move; select it again for the next move.
+Each use counts as 5 moves.
+
+Winning opens a full-page results dialog with the points earned, your total,
+and the leaderboard. Only Continue closes it, flying the card away to reveal
+the next level (`GameResults.jsx` and `GameResults.css`; no animation with
+reduced motion). The same ranking is on `/leaderboard`; `Leaderboard.jsx` is
+shared by both.
+
+## Docker Compose
+
+With Docker and Docker Compose installed, run from the repository root:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:3000`. Compose builds the frontend and serves it
+through Rails; rebuild to pick up frontend changes. Stop any local server
+using port 3000 first. Press Ctrl-C or run `docker compose down` to stop.
+See the [project Docker instructions](../README.md#docker-compose) for
+configuration and data persistence.
 
 ## Development
 
@@ -64,6 +85,38 @@ npm test
 These tests use Vitest, jsdom, and Testing Library. They interact through
 accessible names, keyboard and pointer events, visible state, and mocked HTTP
 responses rather than component internals.
+
+## Playwright videos
+
+Run `npm run build` first, then record browser tests with:
+
+```sh
+npm run test:video
+```
+
+Playwright saves a separate WebM video for each browser page in
+`test-results/`. API-only tests do not create videos. A later Playwright run
+clears that directory, so copy any recordings you want to keep. To record
+only the language tests, use:
+
+```sh
+npm run test:video -- tests/language-settings.spec.js
+```
+
+To watch tests run in a browser while recording, use:
+
+```sh
+npm run test:video -- --headed
+```
+
+For Playwright's interactive test UI, use:
+
+```sh
+npm run test:video -- --ui
+```
+
+Videos may contain test inputs or other sensitive information; review them
+before sharing.
 
 ## Visual snapshots
 

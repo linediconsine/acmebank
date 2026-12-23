@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000002) do
   create_table "games", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "disk_count", null: false
@@ -18,6 +18,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_22_000001) do
     t.text "move_count", default: "0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "round", default: 1, null: false
+    t.text "initial_optimal", null: false
+    t.integer "points_awarded"
+    t.boolean "hint_pending", default: false, null: false
     t.index ["user_id"], name: "index_games_on_user_id", unique: true
   end
 
@@ -26,7 +30,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_22_000001) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "language"
+    t.string "nickname", null: false
+    t.string "nickname_key", null: false
+    t.boolean "leaderboard_visible", default: true, null: false
+    t.bigint "total_score", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["leaderboard_visible", "total_score"], name: "index_users_on_leaderboard_visible_and_total_score"
+    t.index ["nickname_key"], name: "index_users_on_nickname_key", unique: true
   end
 
   add_foreign_key "games", "users"
