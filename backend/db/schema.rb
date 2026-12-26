@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000000) do
   create_table "games", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "disk_count", null: false
@@ -35,7 +35,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000002) do
     t.string "nickname_key", null: false
     t.boolean "leaderboard_visible", default: true, null: false
     t.bigint "total_score", default: 0, null: false
+    t.string "google_subject"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_subject"], name: "index_users_on_google_subject", unique: true
     t.index ["leaderboard_visible", "total_score"], name: "index_users_on_leaderboard_visible_and_total_score"
     t.index ["nickname_key"], name: "index_users_on_nickname_key", unique: true
   end

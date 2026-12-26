@@ -24,6 +24,8 @@ and `playwright-random.sqlite3`; accounts in the first remain between runs.
 No browser installation is needed for API tests.
 
 See the [API reference](../docs/API.md) for all endpoints, authentication, and example requests.
+Google browser sign-in is optional and requires `GOOGLE_OAUTH_CLIENT_ID` and
+`GOOGLE_OAUTH_CLIENT_SECRET`; see [the Google sign-in guide](../docs/GOOGLE_SIGN_IN.md).
 
 ## React mounting page
 
@@ -32,10 +34,12 @@ starter mounts into `#game-root`. See the [frontend guide](../frontend/README.md
 for running Vite with Rails in development and building assets for production.
 The game interface itself is not implemented yet.
 
-The browser sends the HttpOnly JWT cookie with same-origin requests. Read
-the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
-cookie-authenticated POST requests. Do not copy the JWT into JavaScript
-storage. For example:
+The browser sends an encrypted Rails session cookie with same-origin requests.
+The cookie uses `SameSite=Lax` so a safe top-level OAuth callback can complete.
+Read the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
+session-authenticated POST requests. Browser identity is stored in the Rails
+session, while JWTs remain available for programmatic API clients. For
+example:
 
 ```js
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;

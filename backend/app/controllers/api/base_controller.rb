@@ -12,12 +12,12 @@ module Api
 
     def authenticate_user!
       header = request.headers["Authorization"]
-      token = if header.present?
-        header.match(/\ABearer ([^\s]+)\z/)&.captures&.first
+      if header.present?
+        token = header.match(/\ABearer ([^\s]+)\z/)&.captures&.first
+        @current_user = JwtToken.user(token) if token.present?
       else
-        cookies[:hanoi_token]
+        @current_user = BrowserSession.user(session)
       end
-      @current_user = JwtToken.user(token) if token.present?
       render json: { error: "Unauthorized" }, status: :unauthorized unless @current_user
     end
   end

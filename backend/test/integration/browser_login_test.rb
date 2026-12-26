@@ -14,7 +14,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     assert_select "input[type=password][autocomplete=current-password][required]"
     post "/login", params: { email: @user.email, password: "a secure password" }
     assert_redirected_to "/"
-    assert_match(/hanoi_token=.*HttpOnly/i, Array(response.headers["Set-Cookie"]).join("\n"))
+    assert_match(/_acmebank_session=.*HttpOnly/i, Array(response.headers["Set-Cookie"]).join("\n"))
     follow_redirect!
     assert_response :success
     assert_select "main h1", "Tower of Hanoi"
@@ -82,19 +82,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = previous
   end
 
-  test "games page rejects missing and invalid jwt cookies" do
-    get "/"
-    assert_redirected_to "/login"
-
-    cookies[:hanoi_token] = "invalid"
-    get "/"
-    assert_redirected_to "/login"
-
-    now = Time.current.to_i
-    cookies[:hanoi_token] = JWT.encode(
-      { sub: @user.id.to_s, iat: now - 60, exp: now - 1 },
-      Rails.configuration.x.jwt_secret, "HS256"
-    )
+  test "games page rejects missing browser session" do
     get "/"
     assert_redirected_to "/login"
   end
@@ -131,10 +119,10 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
     Rails.env.stub(:production?, true) do
       https!
       post "/login", params: { email: @user.email, password: "a secure password" }
-      cookie = Array(response.headers["Set-Cookie"]).find { |value| value.start_with?("hanoi_token=") }
+      cookie = Array(response.headers["Set-Cookie"]).find { |value| value.start_with?("_acmebank_session=") }
       assert_match(/;\s*secure/i, cookie)
       assert_match(/;\s*httponly/i, cookie)
-      assert_match(/samesite=strict/i, cookie)
+      assert_match(/samesite=lax/i, cookie)
     end
   end
 end

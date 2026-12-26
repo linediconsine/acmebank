@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   def current_browser_user
     return @current_browser_user if defined?(@current_browser_user)
 
-    @current_browser_user = JwtToken.user(cookies[:hanoi_token]) if cookies[:hanoi_token].present?
+    @current_browser_user = BrowserSession.user(session)
   end
 
   def use_request_locale(&action)

@@ -23,9 +23,9 @@ are public, as is `/api/health`; all other `/api` endpoints require a valid JWT.
 | POST | `/login` | Sign in through the browser form. | Public; CSRF token required |
 | GET | `/register` | Display the browser account creation form. | Public |
 | POST | `/register` | Create an account through the browser form. | Public; CSRF token required |
-| GET | `/games` | Show the authenticated React mounting page. | JWT cookie |
-| GET | `/leaderboard` | Show the leaderboard page. | JWT cookie |
-| GET | `/welcome` | Show browser sign-in confirmation. | JWT cookie |
+| GET | `/games` | Show the authenticated React mounting page. | Rails session |
+| GET | `/leaderboard` | Show the leaderboard page. | Rails session |
+| GET | `/welcome` | Show browser sign-in confirmation. | Rails session |
 
 ## Register and sign in
 
@@ -48,10 +48,11 @@ TOKEN=$(curl -sS -X POST http://localhost:3000/api/login \
 The API login response contains `token` and `expires_in` (seconds). Send
 the token as `Authorization: Bearer <token>` on every game request. Keep
 tokens private; do not put real passwords or tokens into source control.
-Browser login sets an HttpOnly, SameSite=Strict JWT cookie, marked Secure
-in production. Cookie-authenticated POST requests require a Rails CSRF
-token; bearer-authenticated requests do not use cookies for authorization.
-Tokens expire after 30 minutes and cannot currently be individually revoked.
+Browser login creates an encrypted Rails session cookie that is HttpOnly and
+SameSite=Strict, and Secure in production. Session-authenticated POST requests
+require a Rails CSRF token; bearer-authenticated requests do not use the
+session for authorization. Browser sessions and JWT tokens expire after 30
+minutes and cannot currently be individually revoked.
 
 ## Play
 

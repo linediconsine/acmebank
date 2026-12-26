@@ -17,6 +17,7 @@ class User < ApplicationRecord
     format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
   validates :password, length: { minimum: 12 }, if: -> { password.present? }
   validates :language, inclusion: { in: %w[en es] }, allow_nil: true
+  validates :google_subject, uniqueness: true, allow_nil: true
   validates :nickname, presence: true
   validates :nickname, length: { in: NICKNAME_LENGTH }, format: { with: NICKNAME_FORMAT }, allow_blank: true
   validate :nickname_must_be_unused

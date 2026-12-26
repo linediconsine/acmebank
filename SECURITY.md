@@ -51,11 +51,11 @@ Rails does not cover rate limiting or deployment settings. The largest open prob
 
 ## Authentication (A07)
 
-**In place.** Passwords are hashed with bcrypt and need at least 12 characters. A failed login gives the same error whether or not the email exists. Password guessing is limited to 5 attempts per email per minute. The login cookie is `HttpOnly`, `SameSite=Strict` and expires after 30 minutes, and the session is reset on login and logout. Tokens are signed with HS256, and production refuses to start with a secret shorter than 32 bytes.
+**In place.** Passwords are hashed with bcrypt and need at least 12 characters. A failed login gives the same error whether or not the email exists. Password guessing is limited to 5 attempts per email per minute. Browser authentication uses an encrypted Rails session cookie that is `HttpOnly`, `SameSite=Lax`, Secure in production, and expires after 30 minutes. `Lax` allows a safe top-level OIDC callback while cross-site POST requests remain blocked. The session is reset on login and logout. Google sign-in uses an authorization-code OpenID Connect flow through OmniAuth, requires a verified provider email, validates provider state, and stores only the unique Google subject. Programmatic API JWTs are signed with HS256 and expire after 30 minutes; production refuses to start with a JWT secret shorter than 32 bytes.
 
 **Possible problems.**
 
-- **Logout does not cancel the token (low).** It deletes the cookie, but a copied token keeps working until its 30 minutes run out ([sessions_controller.rb](backend/app/controllers/sessions_controller.rb)).
+- **Logout does not invalidate a copied credential (low).** A copied Rails session cookie or API JWT can remain usable until its 30-minute timestamp expires ([sessions_controller.rb](backend/app/controllers/sessions_controller.rb), [jwt_token.rb](backend/app/services/jwt_token.rb)).
 - **Registration reveals registered emails (low).** It reports when an email is already taken, and emails are not verified, so anyone can register with someone else's address.
 
 ## Secrets and sensitive data (A04)
