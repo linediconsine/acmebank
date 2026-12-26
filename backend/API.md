@@ -3,20 +3,20 @@
 For the complete API reference, see [docs/API.md](../docs/API.md).
 
 The examples assume the server is running at `http://localhost:3000`.
-JSON API requests use `Content-Type: application/json`. Register and login
-are public, as is `/api/health`; all other `/api` endpoints require a valid JWT.
+JSON API requests use `Content-Type: application/json`. Registration and
+`/api/health` are public; all other `/api` endpoints require an authenticated
+Rails browser session.
 `/health` and the browser login page are public.
 
 | Method | Path | Meaning | Authentication |
 |---|---|---|---|
 | POST | `/api/register` | Create an account with an email, password and public nickname. | Public |
-| POST | `/api/login` | Exchange credentials for a 30-minute JWT. | Public |
-| POST | `/api/newGame` | Deal a new board at your current level (not after winning it). | JWT |
-| POST | `/api/continue/:round` | After winning round `:round`, start the next level. | JWT |
-| POST | `/api/move/:disk-to-:rod` | Move a topmost disk to rod A, B, or C. | JWT |
-| GET | `/api/now` | Return your saved board and result, creating a game if you have none. | JWT |
-| GET | `/api/solve` | Suggest one optimal next move; your next move then counts as 5. | JWT |
-| GET | `/api/leaderboard` | Return one page of the ranking. | JWT |
+| POST | `/api/newGame` | Deal a new board at your current level (not after winning it). | Rails session; CSRF required |
+| POST | `/api/continue/:round` | After winning round `:round`, start the next level. | Rails session; CSRF required |
+| POST | `/api/move/:disk-to-:rod` | Move a topmost disk to rod A, B, or C. | Rails session; CSRF required |
+| GET | `/api/now` | Return your saved board and result, creating a game if you have none. | Rails session |
+| GET | `/api/solve` | Suggest one optimal next move; your next move then counts as 5. | Rails session |
+| GET | `/api/leaderboard` | Return one page of the ranking. | Rails session |
 | GET | `/api/health` | [Report status, database, environment, version and uptime](../docs/API.md#get-apihealth). | Public |
 | GET | `/health` | Check whether the application booted successfully. | Public |
 | GET | `/` or `/login` | Display the browser sign-in form. | Public |
@@ -39,32 +39,29 @@ curl -sS -X POST http://localhost:3000/api/register \
   -H 'Content-Type: application/json' \
   -d '{"email":"player@example.test","password":"example password 123","nickname":"Player One"}'
 
-TOKEN=$(curl -sS -X POST http://localhost:3000/api/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"player@example.test","password":"example password 123"}' |
-  ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("token")')
 ```
 
-The API login response contains `token` and `expires_in` (seconds). Send
-the token as `Authorization: Bearer <token>` on every game request. Keep
-tokens private; do not put real passwords or tokens into source control.
-Browser login creates an encrypted Rails session cookie that is HttpOnly and
-SameSite=Strict, and Secure in production. Session-authenticated POST requests
-require a Rails CSRF token; bearer-authenticated requests do not use the
-session for authorization. Browser sessions and JWT tokens expire after 30
-minutes and cannot currently be individually revoked.
+Sign in through the browser form to create an encrypted Rails session cookie.
+The cookie is HttpOnly and SameSite=Lax, and Secure in production.
+Session-authenticated POST requests also require a Rails CSRF token. Sessions
+expire after 30 minutes and cannot currently be individually revoked.
+The examples below assume `cookies.txt` contains the signed-in session cookie
+and `CSRF_TOKEN` contains the token from the rendered page's `csrf-token` meta
+tag.
 
 ## Play
 
 ```sh
 curl -sS -X POST http://localhost:3000/api/newGame \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt \
+  -H "X-CSRF-Token: $CSRF_TOKEN"
 curl -sS http://localhost:3000/api/now \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt
 curl -sS http://localhost:3000/api/solve \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt
 curl -sS -X POST http://localhost:3000/api/move/1-to-B \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt \
+  -H "X-CSRF-Token: $CSRF_TOKEN"
 ```
 
 New games take no parameters. Your first game has `HANOI_DISKS` disks
@@ -86,7 +83,7 @@ precision. A solve response has `complete` and `next_move`; the latter is an
 object such as `{"disk":1,"from":"A","to":"C"}`, or `null` when complete. The
 target is always rod C. No full solution is generated.
 
-Invalid input or an illegal move returns 422, invalid or missing JWTs return
+Invalid input or an illegal move returns 422, invalid or missing sessions return
 401, a missing game returns 404, and a request that does not fit the current
 round returns 409. The service rate-limits API traffic to 120 requests per IP
 per minute and registration/login to 20 per IP per minute, and login to 5

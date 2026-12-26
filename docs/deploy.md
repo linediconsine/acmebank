@@ -27,7 +27,7 @@ The test environment is deployed with
 
 The Compose setup disables Rails HTTPS enforcement for local HTTP only and
 generates local signing secrets in the persistent volume. Kamal fetches
-`RAILS_MASTER_KEY`, `JWT_SECRET`, `GOOGLE_OAUTH_CLIENT_ID`,
+`RAILS_MASTER_KEY`, `GOOGLE_OAUTH_CLIENT_ID`,
 `GOOGLE_OAUTH_CLIENT_SECRET`, `SECRET_KEY_BASE`, and `POSTGRES_PASSWORD`
 from the `acmebank-production` Bitwarden item; their values are never stored
 in the repository. Install and unlock the Bitwarden CLI in the shell used for

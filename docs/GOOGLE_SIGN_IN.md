@@ -61,8 +61,7 @@ in browser-accessible JavaScript. The application needs only the provider
 subject identifier, verified email, and any approved profile fields required
 for account creation.
 
-Existing Bearer JWT authentication remains separate for programmatic API
-clients.
+Authenticated API requests use the same encrypted Rails browser session.
 
 ## Account-linking policy
 

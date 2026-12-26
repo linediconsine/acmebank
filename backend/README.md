@@ -38,8 +38,7 @@ The browser sends an encrypted Rails session cookie with same-origin requests.
 The cookie uses `SameSite=Lax` so a safe top-level OAuth callback can complete.
 Read the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
 session-authenticated POST requests. Browser identity is stored in the Rails
-session, while JWTs remain available for programmatic API clients. For
-example:
+session. For example:
 
 ```js
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -54,9 +53,8 @@ const board = await response.json();
 
 ## Production
 
-Set `JWT_SECRET` to a unique random secret of at least 32 bytes and set
-Rails' `SECRET_KEY_BASE` securely. Neither belongs in source control. Serve
-HTTPS and configure PostgreSQL on persistent storage with `DATABASE_URL`, or
+Set Rails' `SECRET_KEY_BASE` securely; it does not belong in source control.
+Serve HTTPS and configure PostgreSQL on persistent storage with `DATABASE_URL`, or
 with `POSTGRES_HOST`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`.
 The app enforces HTTPS in production by default; set `RAILS_FORCE_SSL=false`
 only for a local HTTP environment. Set `RAILS_SERVE_STATIC_FILES=true` when
@@ -67,7 +65,7 @@ per minute, and 5 login attempts per email per minute. Override these with
 `RACK_ATTACK_API_LIMIT`, `RACK_ATTACK_AUTHENTICATION_LIMIT` and
 `RACK_ATTACK_LOGIN_EMAIL_LIMIT` only where the deployment requires it.
 
-Tokens expire after 30 minutes. There is no token revocation or password
-reset; a copied token remains valid until expiry. Rate limits use an
+Sessions expire after 30 minutes. There is no password reset, and a copied
+session cookie can remain valid until expiry. Rate limits use an
 in-process cache and are not shared across workers or servers. Use a
 shared rate-limiting store and a production-ready database before scaling.

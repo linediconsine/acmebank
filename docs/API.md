@@ -7,13 +7,12 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | Method | Path | Purpose | Authentication |
 | --- | --- | --- | --- |
 | POST | `/api/register` | Create an account | Public |
-| POST | `/api/login` | Exchange credentials for a JWT | Public |
-| POST | `/api/newGame` | Deal a new board at your current level | JWT |
-| POST | `/api/continue/:round` | Start the next level after a win | JWT |
-| POST | `/api/move/:move` | Make one legal move | JWT |
-| GET | `/api/now` | Retrieve your current board and result, creating a game if needed | JWT |
-| GET | `/api/solve` | Get an optimal next move | JWT |
-| GET | `/api/leaderboard` | Retrieve one page of the ranking | JWT |
+| POST | `/api/newGame` | Deal a new board at your current level | Rails session, CSRF protected |
+| POST | `/api/continue/:round` | Start the next level after a win | Rails session, CSRF protected |
+| POST | `/api/move/:move` | Make one legal move | Rails session, CSRF protected |
+| GET | `/api/now` | Retrieve your current board and result, creating a game if needed | Rails session |
+| GET | `/api/solve` | Get an optimal next move | Rails session |
+| GET | `/api/leaderboard` | Retrieve one page of the ranking | Rails session |
 | GET | `/api/health` | Report system health and app version | Public |
 | GET | `/health` | Check application health | Public |
 | GET | `/` or `/login` | Display the sign-in form | Public |
@@ -34,25 +33,18 @@ The `/api` endpoints return JSON. The health and browser endpoints return HTML o
 
 ## Authentication
 
-Send the token returned by `/api/login` in the header:
-
-```http
-Authorization: Bearer <token>
-```
-
-Tokens expire after 1,800 seconds (30 minutes). A missing, malformed, expired or invalid token produces `401`:
+The application uses an encrypted Rails session cookie. Sign in through
+`POST /login` (or Google OpenID Connect), then send the resulting cookie with
+same-origin API requests. A missing or expired session produces `401`:
 
 ```json
 {"error":"Unauthorized"}
 ```
 
-The browser sign-in form creates an encrypted Rails session cookie that is
-HttpOnly and SameSite=Lax, and Secure in production. `Lax` permits a safe
-top-level OAuth callback to carry the state cookie while cross-site POST
-requests remain blocked. Browser game requests
-use this session; cookie-authenticated POST requests require a Rails CSRF
-token. If an Authorization header is supplied to a protected API endpoint, the
-Bearer JWT takes precedence over the browser session.
+The session cookie is HttpOnly and SameSite=Lax, and Secure in production.
+`Lax` permits a safe top-level OAuth callback to carry the state cookie while
+cross-site POST requests remain blocked. Browser game requests use this
+session; cookie-authenticated POST requests require the Rails CSRF token.
 
 When `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` are configured,
 the login page also offers Google OpenID Connect. The provider callback
@@ -60,12 +52,15 @@ requires a verified Google email, links a durable Google subject to the local
 user, and then creates the same Rails browser session. Google provider tokens
 are not sent to JavaScript or persisted by the application.
 
-There is no JWT refresh, individual revocation, or password-reset endpoint. A
-copied API token remains valid until expiration. Browser sessions expire after
+There is no password-reset endpoint. Browser sessions expire after
 30 minutes and are reset on login and logout. Because the Rails cookie store is
 stateless, a copied session cookie can also remain usable until its timestamp
-expires. Keep credentials, tokens, and session cookies private, and use HTTPS
+expires. Keep credentials and session cookies private, and use HTTPS
 in production.
+
+The request examples below assume `cookies.txt` contains the signed-in session
+cookie. For state-changing requests, `CSRF_TOKEN` is the value of the
+`csrf-token` meta tag from the rendered page.
 
 ## POST `/api/register`
 
@@ -97,35 +92,6 @@ curl -sS -X POST http://localhost:3000/api/register \
 ```
 
 The credentials in these examples are for local testing only.
-
-## POST `/api/login`
-
-Authenticate an existing user.
-
-**Request:** `Content-Type: application/json`
-
-```json
-{"email":"player@example.test","password":"example password 123"}
-```
-
-**Success:** `200 OK`
-
-```json
-{"token":"<JWT>","expires_in":1800}
-```
-
-**Error:** `401 Unauthorized` for missing, invalid, or incorrectly typed credentials:
-
-```json
-{"error":"Invalid email or password"}
-```
-
-```sh
-TOKEN=$(curl -sS -X POST http://localhost:3000/api/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"player@example.test","password":"example password 123"}' |
-  ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("token")')
-```
 
 ## Board response
 
@@ -177,7 +143,8 @@ Deal a new board at your current level, discarding an unfinished one without poi
 
 ```sh
 curl -sS -X POST http://localhost:3000/api/newGame \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt \
+  -H "X-CSRF-Token: $CSRF_TOKEN"
 ```
 
 ## POST `/api/continue/:round`
@@ -190,7 +157,8 @@ After completing round `:round`, start the next level. Safe to retry: a request 
 
 ```sh
 curl -sS -X POST http://localhost:3000/api/continue/1 \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt \
+  -H "X-CSRF-Token: $CSRF_TOKEN"
 ```
 
 ## GET `/api/leaderboard`
@@ -207,7 +175,7 @@ Return one page of 10 visible players, highest `total_score` first; ties are ord
 
 ```sh
 curl -sS "http://localhost:3000/api/leaderboard?page=1" \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt
 ```
 
 ## POST `/api/move/:move`
@@ -220,7 +188,8 @@ Move a disk using the case-sensitive path format `<disk>-to-<rod>`, for example 
 
 ```sh
 curl -sS -X POST http://localhost:3000/api/move/1-to-B \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt \
+  -H "X-CSRF-Token: $CSRF_TOKEN"
 ```
 
 ## GET `/api/now`
@@ -231,7 +200,7 @@ Retrieve the authenticated user's current saved board. If the user has no game, 
 
 ```sh
 curl -sS http://localhost:3000/api/now \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt
 ```
 
 ## GET `/api/solve`
@@ -254,7 +223,7 @@ When complete, the response is:
 
 ```sh
 curl -sS http://localhost:3000/api/solve \
-  -H "Authorization: Bearer $TOKEN"
+  -b cookies.txt
 ```
 
 ## GET `/api/health`
