@@ -88,6 +88,7 @@ target is always rod C. No full solution is generated.
 Invalid input or an illegal move returns 422, invalid or missing JWTs return
 401, a missing game returns 404, and a request that does not fit the current
 round returns 409. The service rate-limits API traffic to 120 requests per IP
-per minute and registration/login to 20 per IP per minute, returning 429 when
+per minute and registration/login to 20 per IP per minute, and login to 5
+attempts per email per minute, returning 429 when
 exceeded. The in-memory limiter is per process, not a distributed production
 limit.

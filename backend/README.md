@@ -58,8 +58,9 @@ only for a local HTTP environment. Set `RAILS_SERVE_STATIC_FILES=true` when
 Rails must serve the built frontend without an upstream static-file server.
 Configure trusted proxy handling if TLS terminates upstream.
 Rack::Attack defaults to 120 API requests and 20 authentication requests per IP
-per minute. Override these with `RACK_ATTACK_API_LIMIT` and
-`RACK_ATTACK_AUTHENTICATION_LIMIT` only where the deployment requires it.
+per minute, and 5 login attempts per email per minute. Override these with
+`RACK_ATTACK_API_LIMIT`, `RACK_ATTACK_AUTHENTICATION_LIMIT` and
+`RACK_ATTACK_LOGIN_EMAIL_LIMIT` only where the deployment requires it.
 
 Tokens expire after 30 minutes. There is no token revocation or password
 reset; a copied token remains valid until expiry. Rate limits use an

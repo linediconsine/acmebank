@@ -281,7 +281,7 @@ curl -i http://localhost:3000/health
 
 ## Rate limits and errors
 
-The service limits `/api/` requests to **120 per IP per minute** and `POST` requests to `/api/login`, `/api/register`, `/login`, and `/register` to **20 per IP per minute**. Both limits apply to API authentication requests. Exceeding either returns `429`, a `Retry-After: 60` header, and:
+The service limits `/api/` requests to **120 per IP per minute** and `POST` requests to `/api/login`, `/api/register`, `/login`, and `/register` to **20 per IP per minute**. Login attempts are also limited to **5 per email per minute**, whichever IP they come from. A format suffix such as `/login.html` counts as the same path. All matching limits apply to a request. Exceeding any of them returns `429`, a `Retry-After: 60` header, and:
 
 ```json
 {"error":"Too many requests"}

@@ -5,6 +5,8 @@
 backend/log/*
 backend/storage/*
 backend/tmp/*
+backend/config/master.key
+backend/config/credentials/*.key
 backend/public/assets
 backend/public/frontend
 frontend/test-results
