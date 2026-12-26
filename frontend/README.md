@@ -53,8 +53,9 @@ injected styles in the development content security policy. Arguments are
 passed to Vite, for example `bin/dev --open`.
 
 Cookie-authenticated POST requests must include the `X-CSRF-Token` value
-from the Rails `csrf-token` meta tag. The JWT remains in an HttpOnly cookie.
-See the [API reference](../docs/API.md).
+from the Rails `csrf-token` meta tag. Browser login uses an encrypted Rails
+session cookie; JWTs are used only by Bearer-token API clients. See the
+[API reference](../docs/API.md).
 
 ## Production
 

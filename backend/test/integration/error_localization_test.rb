@@ -23,7 +23,7 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
 
   test "missing browser page uses the signed-in user's preference" do
     user = create_user(email: "errors@example.com", language: "en")
-    cookies[:hanoi_token] = JwtToken.issue(user)
+    sign_in_browser(user)
     get "/missing-page", headers: { "Accept-Language" => "es-MX", "Accept" => "text/html" }
     assert_response :not_found
     assert_select "html[lang=en]"
@@ -31,8 +31,9 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
   end
 
   test "database failures use the bilingual fallback without exposing exception details" do
-    cookies[:hanoi_token] = "present"
-    JwtToken.stub(:user, ->(_token) { raise ActiveRecord::ConnectionNotEstablished, "private database details" }) do
+    user = create_user(email: "database@example.com")
+    sign_in_browser(user)
+    User.stub(:find_by, ->(**) { raise ActiveRecord::ConnectionNotEstablished, "private database details" }) do
       get "/missing-page", headers: { "Accept-Language" => "es", "Accept" => "text/html" }
     end
     assert_response :not_found
@@ -60,14 +61,14 @@ class ErrorLocalizationTest < ActionDispatch::IntegrationTest
 
   test "server errors retain their status and do not expose exception details" do
     user = create_user(email: "failure@example.com", language: "es")
-    cookies[:hanoi_token] = JwtToken.issue(user)
+    sign_in_browser(user)
     calls = 0
-    lookup = lambda do |_token|
+    lookup = lambda do |**|
       calls += 1
       raise "private failure details" if calls == 1
       user
     end
-    JwtToken.stub(:user, lookup) { get "/", headers: { "Accept" => "text/html" } }
+    User.stub(:find_by, lookup) { get "/", headers: { "Accept" => "text/html" } }
     assert_response :internal_server_error
     assert_select "html[lang=es]"
     assert_select "h1", "Algo salió mal."

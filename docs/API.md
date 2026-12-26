@@ -20,12 +20,12 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | POST | `/login` | Submit the sign-in form | Public, CSRF protected |
 | GET | `/register` | Display the registration form | Public |
 | POST | `/register` | Submit the registration form | Public, CSRF protected |
-| GET | `/games` | Display the authenticated React mounting page | JWT cookie |
-| GET | `/leaderboard` | Display the leaderboard page | JWT cookie |
-| GET | `/settings` | Display language and leaderboard profile settings | JWT cookie |
-| PATCH | `/settings` | Save the language | JWT cookie, CSRF protected |
-| PATCH | `/settings/profile` | Save the nickname and leaderboard visibility | JWT cookie, CSRF protected |
-| GET | `/welcome` | Display sign-in confirmation | JWT cookie |
+| GET | `/games` | Display the authenticated React mounting page | Rails session |
+| GET | `/leaderboard` | Display the leaderboard page | Rails session |
+| GET | `/settings` | Display language and leaderboard profile settings | Rails session |
+| PATCH | `/settings` | Save the language | Rails session, CSRF protected |
+| PATCH | `/settings/profile` | Save the nickname and leaderboard visibility | Rails session, CSRF protected |
+| GET | `/welcome` | Display sign-in confirmation | Rails session |
 
 The `/api` endpoints return JSON. The health and browser endpoints return HTML or redirects.
 
@@ -43,9 +43,18 @@ Tokens expire after 1,800 seconds (30 minutes). A missing, malformed, expired or
 {"error":"Unauthorized"}
 ```
 
-The browser sign-in form sets an HttpOnly, SameSite=Strict JWT cookie, marked Secure in production. Game requests can use this cookie instead of an Authorization header; cookie-authenticated POST requests require a Rails CSRF token. If an Authorization header is supplied, it takes precedence over the cookie.
+The browser sign-in form creates an encrypted Rails session cookie that is
+HttpOnly and SameSite=Strict, and Secure in production. Browser game requests
+use this session; cookie-authenticated POST requests require a Rails CSRF
+token. If an Authorization header is supplied to a protected API endpoint, the
+Bearer JWT takes precedence over the browser session.
 
-There is no token refresh, individual revocation, or password-reset endpoint. A copied token remains valid until expiration. Keep credentials and tokens private, and use HTTPS in production.
+There is no JWT refresh, individual revocation, or password-reset endpoint. A
+copied API token remains valid until expiration. Browser sessions expire after
+30 minutes and are reset on login and logout. Because the Rails cookie store is
+stateless, a copied session cookie can also remain usable until its timestamp
+expires. Keep credentials, tokens, and session cookies private, and use HTTPS
+in production.
 
 ## POST `/api/register`
 
@@ -275,8 +284,8 @@ curl -i http://localhost:3000/health
 - `GET /` and `GET /login` show the sign-in form; `POST /login` verifies credentials and redirects to `/games` on success. Invalid credentials return `422` with the form and an error.
 - `GET /register` shows the account creation form; `POST /register` creates an account (email, password, `nickname`, and `leaderboard_visible` = `0` to opt out) and redirects to `/login` on success. Invalid or duplicate input returns `422` with the form and an error.
 - `GET /leaderboard` shows the paginated leaderboard; `GET /settings` edits the language, and the nickname and leaderboard visibility via `PATCH /settings/profile`.
-- `GET /games` serves an authenticated HTML page with the `#game-root` React mount point. It redirects to `/login` if the JWT cookie is missing or invalid. See the [frontend guide](../frontend/README.md) to start Vite or build the production bundle.
-- `GET /welcome` shows sign-in confirmation for a valid browser JWT cookie, otherwise redirects to `/login`.
+- `GET /games` serves an authenticated HTML page with the `#game-root` React mount point. It redirects to `/login` if the Rails session is missing or expired. See the [frontend guide](../frontend/README.md) to start Vite or build the production bundle.
+- `GET /welcome` shows sign-in confirmation for a valid browser session, otherwise redirects to `/login`.
 - Browser form submissions require the Rails CSRF token included in the form.
 
 ## Rate limits and errors

@@ -4,7 +4,7 @@ require "yaml"
 class GameTranslationsTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(email: "translations@example.com", language: "es")
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
   end
 
   test "game bootstrap follows the resolved language" do

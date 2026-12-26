@@ -32,10 +32,11 @@ starter mounts into `#game-root`. See the [frontend guide](../frontend/README.md
 for running Vite with Rails in development and building assets for production.
 The game interface itself is not implemented yet.
 
-The browser sends the HttpOnly JWT cookie with same-origin requests. Read
-the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
-cookie-authenticated POST requests. Do not copy the JWT into JavaScript
-storage. For example:
+The browser sends an encrypted Rails session cookie with same-origin requests.
+Read the Rails `csrf-token` meta tag and send it as `X-CSRF-Token` on
+session-authenticated POST requests. Browser identity is stored in the Rails
+session, while JWTs remain available for programmatic API clients. For
+example:
 
 ```js
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;

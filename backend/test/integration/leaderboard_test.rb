@@ -56,7 +56,7 @@ class LeaderboardTest < ActionDispatch::IntegrationTest
   end
 
   test "the page shell loads the leaderboard view in the chosen language" do
-    cookies[:hanoi_token] = JwtToken.issue(@viewer)
+    sign_in_browser(@viewer)
     get "/leaderboard", headers: { "Accept-Language" => "es" }
     assert_response :success
     assert_select "h1", "Clasificación"

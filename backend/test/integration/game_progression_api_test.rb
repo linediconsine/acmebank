@@ -57,7 +57,7 @@ class GameProgressionApiTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
     post "/api/continue/1"
     assert_response :unprocessable_entity
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     post "/api/continue/1"
     assert_response :unprocessable_entity
     @user.game.destroy!

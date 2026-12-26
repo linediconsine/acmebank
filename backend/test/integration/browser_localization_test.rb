@@ -26,7 +26,7 @@ class BrowserLocalizationTest < ActionDispatch::IntegrationTest
 
   test "saved preference controls game shell and welcome page" do
     user = create_user(email: "spanish@example.com", language: "es")
-    cookies[:hanoi_token] = JwtToken.issue(user)
+    sign_in_browser(user)
     get "/", headers: { "Accept-Language" => "en" }
     assert_select "html[lang=es]"
     assert_select "title", "Juegos"
@@ -40,7 +40,7 @@ class BrowserLocalizationTest < ActionDispatch::IntegrationTest
 
   test "redirect notices use the language of their destination" do
     user = create_user(email: "logout@example.com", language: "en")
-    cookies[:hanoi_token] = JwtToken.issue(user)
+    sign_in_browser(user)
     post "/logout", headers: @spanish
     assert_redirected_to "/login"
     get "/login", headers: @spanish

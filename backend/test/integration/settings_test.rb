@@ -16,7 +16,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
   end
 
   test "language changes are saved for the signed-in user only" do
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     get "/settings", headers: { "Accept-Language" => "es-MX" }
     assert_select "input[name=language][value=es][checked]"
 
@@ -36,7 +36,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
 
   test "invalid and failed updates retain the previous preference" do
     @user.update!(language: "en")
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     [ "fr", "", nil ].each do |language|
       patch "/settings", params: { language: language }
       assert_response :unprocessable_entity
@@ -55,7 +55,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
   end
 
   test "players can change their nickname and leave or rejoin the leaderboard" do
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     @user.update!(total_score: 330)
     other_nickname = @other.nickname
 
@@ -73,7 +73,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
   end
 
   test "invalid profile changes are explained and keep the saved profile" do
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     @other.update!(nickname: "Taken")
     original = @user.nickname
 
@@ -92,7 +92,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
 
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     patch "/settings/profile", params: { nickname: "Intruder" }
     assert_response :unprocessable_entity
     assert_not_equal "Intruder", @user.reload.nickname
@@ -103,7 +103,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
   test "settings updates require a csrf token" do
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
-    cookies[:hanoi_token] = JwtToken.issue(@user)
+    sign_in_browser(@user)
     patch "/settings", params: { language: "es" }
     assert_response :unprocessable_entity
     assert_nil @user.reload.language
