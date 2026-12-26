@@ -47,27 +47,6 @@ to English if neither is supported. After signing in, open **Settings**, choose
 is saved to your account, takes precedence over your browser language, and
 follows you to other devices.
 
-## Health endpoint and version
-
-A public JSON report of status, database, environment, version and uptime
-([details](docs/API.md#get-apihealth)):
-
-- Docker Compose: <http://localhost:3000/games/api/health>
-- `make dev`: <http://localhost:5173/games/api/health>
-- Production: `https://<your-domain>/games/api/health`
-
-The app version is stored in one place,
-[`backend/config/version.rb`](backend/config/version.rb):
-
-```ruby
-module Backend
-  VERSION = "1.0.0"
-end
-```
-
-To release a new version, edit that number and restart the app (with Docker,
-rebuild it).
-
 ## Docker Compose
 
 Docker Compose is the simplest way to run the complete project. It builds the
@@ -87,6 +66,7 @@ For production secrets, database, and Kamal deployment instructions, see the
 
 ## Local development
 
+This requires to have installed al rails and rails used gems and all node library before start the project.
 You need Ruby (see `backend/.ruby-version`) and Node.js 22.12+.
 
 ### Dev mode
