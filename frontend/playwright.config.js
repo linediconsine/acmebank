@@ -15,6 +15,9 @@ export function railsServer({ port, database, setup, env = {} }) {
       DATABASE_URL: `sqlite3:storage/${database}.sqlite3`,
       HANOI_DISKS: '3',
       PLAYWRIGHT_CSRF_PROTECTION: '1',
+      RACK_ATTACK_API_LIMIT: '10000',
+      RACK_ATTACK_AUTHENTICATION_LIMIT: '10000',
+      RACK_ATTACK_LOGIN_EMAIL_LIMIT: '10000',
       ...env,
     },
   }

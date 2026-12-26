@@ -13,7 +13,7 @@ function mount(rootId, view) {
 
   createRoot(root).render(
     <StrictMode>
-      <TranslationsProvider messages={JSON.parse(root.dataset.translations)}>
+      <TranslationsProvider locale={root.dataset.locale}>
         {view}
       </TranslationsProvider>
     </StrictMode>,

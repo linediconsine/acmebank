@@ -61,6 +61,8 @@ class LeaderboardTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Clasificación"
     assert_select "nav a[aria-current=page]", "Clasificación"
-    assert_equal "Puesto", JSON.parse(css_select("#leaderboard-root").first["data-translations"])["rank"]
+    root = css_select("#leaderboard-root").first
+    assert_equal "es", root["data-locale"]
+    assert_nil root["data-translations"]
   end
 end
