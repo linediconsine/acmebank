@@ -7,20 +7,26 @@ class ConfigurationTest < ActiveSupport::TestCase
     %w[development test].each do |environment|
       output, error, status = database_config_with(environment)
       assert status.success?, error
-      assert_equal "sqlite3", output.strip
+      assert_equal "sqlite3", output.strip.split("|").first
     end
   end
 
-  test "production database configuration requires DATABASE_URL" do
-    _output, error, status = database_config_with("production")
-    assert_not status.success?
-    assert_includes error, 'key not found: "DATABASE_URL"'
+  test "production uses PostgreSQL settings without DATABASE_URL" do
+    output, error, status = database_config_with(
+      "production", nil,
+      "POSTGRES_HOST" => "postgres.internal",
+      "POSTGRES_DB" => "acmebank",
+      "POSTGRES_USER" => "acmebank",
+      "POSTGRES_PASSWORD" => "test-password"
+    )
+    assert status.success?, error
+    assert_equal "postgresql|postgres.internal|acmebank|acmebank", output.strip
   end
 
   test "production uses the configured PostgreSQL database" do
     output, error, status = database_config_with("production", "postgresql://localhost/hanoi_test")
     assert status.success?, error
-    assert_equal "postgresql", output.strip
+    assert_equal "postgresql|localhost|hanoi_test|acmebank", output.strip
   end
 
   test "disk setting defaults and accepts boundaries" do
@@ -41,12 +47,14 @@ class ConfigurationTest < ActiveSupport::TestCase
 
   private
 
-  def database_config_with(environment, url = nil)
+  def database_config_with(environment, url = nil, extra_env = {})
     Open3.capture3(
       { "DATABASE_URL" => url, "RAILS_ENV" => environment, "RACK_ENV" => environment,
-        "JWT_SECRET" => "x" * 32, "SECRET_KEY_BASE" => "x" * 64 },
+        "JWT_SECRET" => "x" * 32, "SECRET_KEY_BASE" => "x" * 64 }.merge(extra_env),
       RbConfig.ruby, Rails.root.join("bin/rails").to_s,
-      "runner", "puts ActiveRecord::Base.configurations.configs_for(env_name: Rails.env).first.adapter",
+      "runner",
+      "config = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env).first.configuration_hash; " \
+        "puts [config[:adapter], config[:host], config[:database], config[:username]].compact.join('|')",
       chdir: Rails.root.to_s
     )
   end

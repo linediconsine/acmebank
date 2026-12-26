@@ -10,3 +10,5 @@ assignment/**
 /backend/.bundle
 /backend/public/assets
 /backend/public/frontend/
+.kamal/secrets*
+.kamal/*.local.sh
