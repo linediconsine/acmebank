@@ -3,6 +3,33 @@ require "test_helper"
 class HanoiSolverTest < ActiveSupport::TestCase
   RODS = %w[A B C].freeze
 
+  test "returns a completed result for empty and solved boards" do
+    ["", "C", "CCC", "C" * 64].each do |positions|
+      result = HanoiSolver.new(positions).solve
+      assert_equal 0, result.distance, positions
+      assert_nil result.move, positions
+    end
+  end
+
+  test "returns the optimal distance and first move for a known board" do
+    result = HanoiSolver.new("CAA").solve
+
+    assert_equal 6, result.distance
+    assert_equal({ disk: 2, from: "A", to: "B" }, result.move)
+  end
+
+  test "does not mutate positions and can be solved repeatedly" do
+    positions = "ABCABCB"
+    original = positions.dup
+    solver = HanoiSolver.new(positions)
+
+    first = solver.solve
+    second = solver.solve
+
+    assert_equal original, positions
+    assert_equal first, second
+  end
+
   test "matches breadth-first shortest paths for every state up to six disks" do
     (1..6).each do |count|
       distances = distances_from_goal(count)
@@ -27,6 +54,15 @@ class HanoiSolverTest < ActiveSupport::TestCase
       assert_equal (1 << count) - 1, result.distance
       assert_equal({ disk: 1, from: "A", to: "B" }, result.move)
     end
+  end
+
+  test "a large-board recommendation is legal and reduces the distance" do
+    positions = Array.new(64) { RODS[_1 % RODS.length] }.join
+    result = HanoiSolver.new(positions).solve
+
+    assert_includes neighbors(positions), apply_move(positions, result.move), positions
+    next_result = HanoiSolver.new(apply_move(positions, result.move)).solve
+    assert_equal result.distance - 1, next_result.distance
   end
 
   # Counted instead of timed, so the result does not depend on the machine.

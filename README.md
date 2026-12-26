@@ -14,8 +14,7 @@ Pick **one** of these two ways.
 docker compose up --build
 ```
 
-Then open **<http://0.0.0.0:3000/games>**
-(or <http://localhost:3000/games>, for example on Windows).
+Then open **<http://localhost:3000/games>**
 
 ### Option 2: `make dev` (for development)
 
@@ -83,32 +82,8 @@ Open `http://localhost:3000/games`. Stop the app with Ctrl-C, or run
 `docker compose down`. To also remove saved accounts and games, use
 `docker compose down --volumes`.
 
-Optional settings can be supplied when starting Compose:
-
-```sh
-PORT=8080 HANOI_DISKS=4 docker compose up --build
-```
-
-The Compose setup disables Rails HTTPS enforcement for local HTTP only and
-generates local signing secrets in the persistent volume. Kamal fetches
-`RAILS_MASTER_KEY`, `JWT_SECRET`, `SECRET_KEY_BASE`, and `POSTGRES_PASSWORD`
-from the `acmebank-production` Bitwarden item; their values are never stored
-in the repository. Install and unlock the Bitwarden CLI in the shell used for
-deployment:
-
-```sh
-export BITWARDEN_ACCOUNT="your-account"
-kamal accessory boot postgres
-kamal deploy
-```
-
-The Bitwarden item must contain fields with those exact names. The local
-`.kamal/secrets` loader contains only the fetch instructions and is ignored by
-Git.
-
-The database uses persistent storage on the private Kamal network; its port is
-not exposed publicly. Terminate TLS upstream and keep
-`RAILS_FORCE_SSL=true` in production.
+For production secrets, database, and Kamal deployment instructions, see the
+[deployment guide](docs/deploy.md).
 
 ## Local development
 
