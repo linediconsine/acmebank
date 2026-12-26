@@ -5,7 +5,7 @@
 <main class="panel leaderboard-panel">
   <h1><%= t("leaderboard.title") %></h1>
   <%= render "shared/navigation", current: :leaderboard %>
-  <div id="leaderboard-root" data-translations="<%= game_translations.to_json %>">
-    <p><%= t("game_ui.leaderboard_loading") %></p>
+  <div id="leaderboard-root" data-locale="<%= I18n.locale %>">
+    <p><%= t("leaderboard.loading") %></p>
   </div>
 </main>

@@ -152,7 +152,14 @@ test('preserves loading and completed game summary', async ({ page }) => {
   await page.route('**/api/now', async (route) => {
     await pending
     await route.fulfill({
-      json: { disk_count: 3, rods: { A: [], B: [], C: [3, 2, 1] }, move_count: '7', complete: true },
+      json: {
+        disk_count: 3,
+        rods: { A: [], B: [], C: [3, 2, 1] },
+        move_count: '7',
+        complete: true,
+        points_earned: 22,
+        total_score: '22',
+      },
     })
   })
   const opened = openGame(page)
