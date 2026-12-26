@@ -66,7 +66,10 @@ For production secrets, database, and Kamal deployment instructions, see the
 
 ## Local development
 
-This requires to have installed al rails and rails used gems and all node library before start the project.
+Before starting, install the dependencies for both the Rails backend (Ruby
+gems) and the React frontend (Node.js packages). Initial setup may take a few
+minutes.
+
 You need Ruby (see `backend/.ruby-version`) and Node.js 22.12+.
 
 ### Dev mode
