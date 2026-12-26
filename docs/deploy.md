@@ -1,5 +1,26 @@
 # Deployment
 
+## Health endpoint and version
+
+A public JSON report of status, database, environment, version and uptime
+([details](API.md#get-apihealth)):
+
+- Docker Compose: <http://localhost:3000/games/api/health>
+- `make dev`: <http://localhost:5173/games/api/health>
+- Production: `https://<your-domain>/games/api/health`
+
+The app version is stored in one place,
+[`backend/config/version.rb`](../backend/config/version.rb):
+
+```ruby
+module Backend
+  VERSION = "1.0.0"
+end
+```
+
+To release a new version, edit that number and restart the app (with Docker,
+rebuild it).
+
 The test environment is deployed with
 [Kamal](https://kamal-deploy.org/). The deployment configuration is defined in
 [`config/deploy.yml`](../config/deploy.yml).
