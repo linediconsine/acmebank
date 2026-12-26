@@ -19,7 +19,6 @@ COPY backend/ ./
 COPY --from=frontend /backend/public/frontend/ ./public/frontend/
 RUN SECRET_KEY_BASE=build-only-secret-key-base \
     JWT_SECRET=build-only-jwt-secret-with-at-least-32-bytes \
-    DATABASE_URL=postgresql://acmebank:build-only@localhost/acmebank \
     RAILS_ENV=production \
     bundle exec rails assets:precompile
 

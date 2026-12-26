@@ -52,7 +52,8 @@ const board = await response.json();
 
 Set `JWT_SECRET` to a unique random secret of at least 32 bytes and set
 Rails' `SECRET_KEY_BASE` securely. Neither belongs in source control. Serve
-HTTPS and set `DATABASE_URL` to a PostgreSQL database on persistent storage.
+HTTPS and configure PostgreSQL on persistent storage with `DATABASE_URL`, or
+with `POSTGRES_HOST`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`.
 The app enforces HTTPS in production by default; set `RAILS_FORCE_SSL=false`
 only for a local HTTP environment. Set `RAILS_SERVE_STATIC_FILES=true` when
 Rails must serve the built frontend without an upstream static-file server.

@@ -19,6 +19,10 @@ production:
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  url: <%= ENV.fetch("DATABASE_URL") if Rails.env.production? %>
+  host: <%= ENV.fetch("POSTGRES_HOST", "localhost").to_json %>
+  database: <%= ENV.fetch("POSTGRES_DB", "acmebank").to_json %>
+  username: <%= ENV.fetch("POSTGRES_USER", "acmebank").to_json %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "unused" unless Rails.env.production? }.to_json %>
   # Give up on a silent database host instead of holding the request open.
   connect_timeout: 5
+
