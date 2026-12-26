@@ -4,8 +4,8 @@ For the complete API reference, see [docs/API.md](../docs/API.md).
 
 The examples assume the server is running at `http://localhost:3000`.
 JSON API requests use `Content-Type: application/json`. Register and login
-are public; all other `/api` endpoints require a valid JWT. `/health` and
-the browser login page are public.
+are public, as is `/api/health`; all other `/api` endpoints require a valid JWT.
+`/health` and the browser login page are public.
 
 | Method | Path | Meaning | Authentication |
 |---|---|---|---|
@@ -17,6 +17,7 @@ the browser login page are public.
 | GET | `/api/now` | Return your saved board and result, creating a game if you have none. | JWT |
 | GET | `/api/solve` | Suggest one optimal next move; your next move then counts as 5. | JWT |
 | GET | `/api/leaderboard` | Return one page of the ranking. | JWT |
+| GET | `/api/health` | [Report status, database, environment, version and uptime](../docs/API.md#get-apihealth). | Public |
 | GET | `/health` | Check whether the application booted successfully. | Public |
 | GET | `/` or `/login` | Display the browser sign-in form. | Public |
 | POST | `/login` | Sign in through the browser form. | Public; CSRF token required |
@@ -87,6 +88,7 @@ target is always rod C. No full solution is generated.
 Invalid input or an illegal move returns 422, invalid or missing JWTs return
 401, a missing game returns 404, and a request that does not fit the current
 round returns 409. The service rate-limits API traffic to 120 requests per IP
-per minute and registration/login to 20 per IP per minute, returning 429 when
+per minute and registration/login to 20 per IP per minute, and login to 5
+attempts per email per minute, returning 429 when
 exceeded. The in-memory limiter is per process, not a distributed production
 limit.

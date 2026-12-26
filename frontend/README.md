@@ -118,6 +118,17 @@ npm run test:video -- --ui
 Videos may contain test inputs or other sensitive information; review them
 before sharing.
 
+### 10-disk demo
+
+```sh
+npm run demo:video
+```
+
+This records the app solving 10 disks directly (the largest disk moves once,
+1,023 moves) and indirectly (it moves twice, 1,535 moves). It takes about two
+and a half minutes and saves `videos/hanoi-10-disks.webm`. It uses port 3219
+and its own database, and is not part of the test run.
+
 ## Visual snapshots
 
 Run `npm run build` followed by `npx playwright test tests/snapshots.spec.js`

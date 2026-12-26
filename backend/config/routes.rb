@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   get "api/solve", to: "api/games#solve"
   get "api/now", to: "api/games#show", as: :current_game
   get "api/leaderboard", to: "api/leaderboard#show"
+  get "api/health", to: "api/health#show"
   get "login", to: "sessions#new"
   post "login", to: "sessions#create"
   post "logout", to: "sessions#destroy"

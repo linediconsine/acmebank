@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "test:api": "playwright test",
     "test:video": "playwright test --config=playwright.video.config.js",
+    "demo:video": "vite build && playwright test --config=playwright.demo.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

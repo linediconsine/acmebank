@@ -4,6 +4,31 @@ A Rails [backend](backend/README.md) with a React [frontend](frontend/README.md)
 See the [initial 50,000-user capacity analysis](docs/CAPACITY_50000_USERS.md)
 for scale assumptions, architecture requirements, and validation work.
 
+## Run it locally
+
+Pick **one** of these two ways.
+
+### Option 1: Docker Compose (only Docker needed)
+
+```sh
+docker compose up --build
+```
+
+Then open **<http://0.0.0.0:3000/games>**
+(or <http://localhost:3000/games>, for example on Windows).
+
+### Option 2: `make dev` (for development)
+
+```sh
+make dev
+```
+
+Then open **<http://localhost:5173/games>**.
+
+Needs Ruby and Node.js ([details](#local-development)).
+
+Keep `/games` in the address: the app is not served at `/`.
+
 ## Scoring and leaderboard
 
 Every board starts partly scrambled. Solving it in the fewest moves earns 110
@@ -11,6 +36,8 @@ points; extra moves earn less, never below 10. A move made with **Solve**
 counts as 5. Each win adds one disk (up to 64) to the next game. Players
 choose a public nickname when registering and can hide from the leaderboard,
 at sign-up or later in **Settings**.
+
+See [how the solver works and how it scales](docs/HANOI_SOLVER.md).
 
 ## Language
 
@@ -20,6 +47,27 @@ to English if neither is supported. After signing in, open **Settings**, choose
 **English** or **Español**, and select **Save** (or **Guardar**). Your choice
 is saved to your account, takes precedence over your browser language, and
 follows you to other devices.
+
+## Health endpoint and version
+
+A public JSON report of status, database, environment, version and uptime
+([details](docs/API.md#get-apihealth)):
+
+- Docker Compose: <http://localhost:3000/games/api/health>
+- `make dev`: <http://localhost:5173/games/api/health>
+- Production: `https://<your-domain>/games/api/health`
+
+The app version is stored in one place,
+[`backend/config/version.rb`](backend/config/version.rb):
+
+```ruby
+module Backend
+  VERSION = "1.0.0"
+end
+```
+
+To release a new version, edit that number and restart the app (with Docker,
+rebuild it).
 
 ## Docker Compose
 
@@ -31,7 +79,7 @@ game data in the `acmebank-postgres` volume.
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. Stop the app with Ctrl-C, or run
+Open `http://0.0.0.0:3000/games`. Stop the app with Ctrl-C, or run
 `docker compose down`. To also remove saved accounts and games, use
 `docker compose down --volumes`.
 
@@ -57,7 +105,7 @@ make dev
 ```
 
 Launches **both** the backend (Rails) and the frontend (Vite). Open
-`http://localhost:5173` (not port 3000); edits in `frontend/src/` appear
+`http://localhost:5173/games` (not port 3000); edits in `frontend/src/` appear
 instantly, without a build. Stop any running Rails or Vite server first, and
 press Ctrl-C to stop both.
 
@@ -116,5 +164,5 @@ make build:vite
 ```
 
 Writes the React bundle to `backend/public/frontend/`, served by Rails at
-`http://localhost:3000`. Rebuild after each frontend change. For deployment
+`http://localhost:3000/games`. Rebuild after each frontend change. For deployment
 settings, see the [backend production notes](backend/README.md#production).

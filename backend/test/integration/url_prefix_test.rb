@@ -9,14 +9,14 @@ class UrlPrefixTest < ActiveSupport::TestCase
   end
 
   test "pages, API, health check and files are served under /games" do
-    %w[/games/login /games/register /games/health /games/acme-bank-logo.png /games/icon.svg].each do |path|
+    %w[/games/login /games/register /games/health /games/api/health /games/acme-bank-logo.png /games/icon.svg].each do |path|
       assert_equal 200, get(path).status, path
     end
     assert_equal 401, get("/games/api/now").status
   end
 
   test "nothing is served outside /games" do
-    %w[/ /login /register /api/now /health /acme-bank-logo.png].each do |path|
+    %w[/ /login /register /api/now /api/health /health /acme-bank-logo.png].each do |path|
       assert_equal 404, get(path).status, path
     end
   end

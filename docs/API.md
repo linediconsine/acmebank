@@ -14,6 +14,7 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | GET | `/api/now` | Retrieve your current board and result, creating a game if needed | JWT |
 | GET | `/api/solve` | Get an optimal next move | JWT |
 | GET | `/api/leaderboard` | Retrieve one page of the ranking | JWT |
+| GET | `/api/health` | Report system health and app version | Public |
 | GET | `/health` | Check application health | Public |
 | GET | `/` or `/login` | Display the sign-in form | Public |
 | POST | `/login` | Submit the sign-in form | Public, CSRF protected |
@@ -236,6 +237,31 @@ curl -sS http://localhost:3000/api/solve \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+## GET `/api/health`
+
+Public health report, for people and uptime monitors. No token is needed and the response is not cacheable. Like the whole app, it is served under `/games`.
+
+```sh
+curl -i http://localhost:3000/games/api/health
+```
+
+```json
+{"status":"ok","environment":"production","version":"1.0.0","uptime_seconds":1234,"checks":{"database":"ok"}}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `status` | `ok`, or `error` when the database check fails |
+| `environment` | `development` or `production` |
+| `version` | The number in [`backend/config/version.rb`](../backend/config/version.rb) |
+| `uptime_seconds` | Whole seconds since the application started |
+| `checks.database` | `ok` or `error` |
+
+- `200` means healthy and `503` means the database is unavailable.
+- `429` means the caller exceeded the [`/api/` rate limit](#rate-limits-and-errors); it does not mean the app is unhealthy.
+- In production, use the HTTPS address: HTTP requests are redirected.
+- If the database host does not respond, the `503` takes about 10 seconds, so give monitors a longer timeout. A database that accepts connections but stops answering queries can hold the request longer.
+
 ## GET `/health`
 
 Public Rails health check. It returns an HTML response with `200 OK` when the application is healthy.
@@ -255,7 +281,7 @@ curl -i http://localhost:3000/health
 
 ## Rate limits and errors
 
-The service limits `/api/` requests to **120 per IP per minute** and `POST` requests to `/api/login`, `/api/register`, `/login`, and `/register` to **20 per IP per minute**. Both limits apply to API authentication requests. Exceeding either returns `429`, a `Retry-After: 60` header, and:
+The service limits `/api/` requests to **120 per IP per minute** and `POST` requests to `/api/login`, `/api/register`, `/login`, and `/register` to **20 per IP per minute**. Login attempts are also limited to **5 per email per minute**, whichever IP they come from. A format suffix such as `/login.html` counts as the same path. All matching limits apply to a request. Exceeding any of them returns `429`, a `Retry-After: 60` header, and:
 
 ```json
 {"error":"Too many requests"}

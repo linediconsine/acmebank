@@ -31,8 +31,8 @@ counters. Redis-backed limits are required for one consistent limit across the
 platform.
 
 The current defaults are 120 API requests and 20 authentication requests per
-IP per minute. At scale, rate limiting should consider per-account and
-per-token limits as well as per-IP limits. Shared carrier NAT, corporate
+IP per minute, plus 5 login attempts per email per minute. At scale, rate
+limiting should consider per-token limits as well. Shared carrier NAT, corporate
 networks, and public Wi-Fi can cause many legitimate users to appear from one
 IP address.
 
