@@ -1,4 +1,5 @@
 require_relative "boot"
+require_relative "version"
 
 require "rails"
 # Pick the frameworks you want:
@@ -53,6 +54,9 @@ module Backend
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
     config.middleware.use Rack::Attack
+    config.after_initialize do |app|
+      app.config.x.booted_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
 
     # Configuration for the application, engines, and railties goes here.
     #

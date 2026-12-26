@@ -27,4 +27,10 @@ class HealthAndThrottleTest < ActionDispatch::IntegrationTest
     get "/api/now"
     assert_response :too_many_requests
   end
+
+  test "health checks share the API limit" do
+    120.times { get "/api/now" }
+    get "/api/health"
+    assert_response :too_many_requests
+  end
 end
