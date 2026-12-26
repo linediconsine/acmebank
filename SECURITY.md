@@ -51,7 +51,7 @@ Rails does not cover rate limiting or deployment settings. The largest open prob
 
 ## Authentication (A07)
 
-**In place.** Passwords are hashed with bcrypt and need at least 12 characters. A failed login gives the same error whether or not the email exists. Password guessing is limited to 5 attempts per email per minute. Browser authentication uses an encrypted Rails session cookie that is `HttpOnly`, `SameSite=Strict`, Secure in production, and expires after 30 minutes. The session is reset on login and logout. Programmatic API JWTs are signed with HS256 and expire after 30 minutes; production refuses to start with a JWT secret shorter than 32 bytes.
+**In place.** Passwords are hashed with bcrypt and need at least 12 characters. A failed login gives the same error whether or not the email exists. Password guessing is limited to 5 attempts per email per minute. Browser authentication uses an encrypted Rails session cookie that is `HttpOnly`, `SameSite=Lax`, Secure in production, and expires after 30 minutes. `Lax` allows a safe top-level OIDC callback while cross-site POST requests remain blocked. The session is reset on login and logout. Google sign-in uses an authorization-code OpenID Connect flow through OmniAuth, requires a verified provider email, validates provider state, and stores only the unique Google subject. Programmatic API JWTs are signed with HS256 and expire after 30 minutes; production refuses to start with a JWT secret shorter than 32 bytes.
 
 **Possible problems.**
 

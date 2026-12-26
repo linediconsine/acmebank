@@ -27,6 +27,10 @@ class SessionsController < ApplicationController
   def welcome
   end
 
+  def oauth_unavailable
+    redirect_to login_path, flash: { alert_key: "sessions.google_failed" }
+  end
+
   private
 
   def configure_session_cookie

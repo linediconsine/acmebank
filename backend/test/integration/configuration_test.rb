@@ -45,6 +45,21 @@ class ConfigurationTest < ActiveSupport::TestCase
     end
   end
 
+  test "production requires paired Google OAuth credentials" do
+    _output, one_error, one_status = boot_google_oauth(
+      "GOOGLE_OAUTH_CLIENT_ID" => "client-id"
+    )
+    assert_not one_status.success?
+    assert_includes one_error, "must be configured together"
+
+    output, error, status = boot_google_oauth(
+      "GOOGLE_OAUTH_CLIENT_ID" => "client-id",
+      "GOOGLE_OAUTH_CLIENT_SECRET" => "client-secret"
+    )
+    assert status.success?, error
+    assert_equal "true", output.strip
+  end
+
   private
 
   def database_config_with(environment, url = nil, extra_env = {})
@@ -63,5 +78,24 @@ class ConfigurationTest < ActiveSupport::TestCase
     Open3.capture3({ "HANOI_DISKS" => value, "RAILS_ENV" => "test" },
       RbConfig.ruby, Rails.root.join("bin/rails").to_s,
       "runner", "puts Rails.configuration.x.hanoi_disks", chdir: Rails.root.to_s)
+  end
+
+  def boot_google_oauth(extra_env)
+    Open3.capture3(
+      {
+        "RAILS_ENV" => "production",
+        "JWT_SECRET" => "x" * 32,
+        "SECRET_KEY_BASE" => "x" * 64,
+        "POSTGRES_HOST" => "postgres.internal",
+        "POSTGRES_PASSWORD" => "password",
+        "GOOGLE_OAUTH_CLIENT_ID" => nil,
+        "GOOGLE_OAUTH_CLIENT_SECRET" => nil
+      }.merge(extra_env),
+      RbConfig.ruby,
+      Rails.root.join("bin/rails").to_s,
+      "runner",
+      "puts Rails.configuration.x.google_oauth_enabled",
+      chdir: Rails.root.to_s
+    )
   end
 end

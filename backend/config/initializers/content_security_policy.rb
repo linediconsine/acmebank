@@ -30,7 +30,7 @@ Rails.application.configure do
     policy.object_src :none
     policy.base_uri :self
     policy.frame_ancestors :none
-    policy.form_action :self
+    policy.form_action :self, "https://accounts.google.com"
     if Rails.env.development? && ENV["VITE_DEV_SERVER"] == "1"
       policy.connect_src :self, "ws://localhost:5173", "ws://127.0.0.1:5173"
       policy.style_src :self, :unsafe_inline

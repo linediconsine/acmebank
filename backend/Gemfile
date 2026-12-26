@@ -11,6 +11,8 @@ gem "pg", "~> 1.6", group: :production
 gem "puma", ">= 5.0"
 gem "bcrypt", "~> 3.1"
 gem "jwt", "~> 3.5"
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "rack-attack", "~> 6.7"
 gem "minitest", "~> 6.1", group: :test
 gem "minitest-mock", "~> 5.27", group: :test

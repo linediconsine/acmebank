@@ -12,6 +12,9 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new"
   post "login", to: "sessions#create"
   post "logout", to: "sessions#destroy"
+  post "auth/google_oauth2", to: "sessions#oauth_unavailable", as: :google_oauth2
+  get "auth/google_oauth2/callback", to: "omniauth_callbacks#google_oauth2"
+  get "auth/failure", to: "omniauth_callbacks#failure"
   get "register", to: "registrations#new"
   post "register", to: "registrations#create"
   root "games#index", as: :games

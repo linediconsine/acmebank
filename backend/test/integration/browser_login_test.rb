@@ -122,7 +122,7 @@ class BrowserLoginTest < ActionDispatch::IntegrationTest
       cookie = Array(response.headers["Set-Cookie"]).find { |value| value.start_with?("_acmebank_session=") }
       assert_match(/;\s*secure/i, cookie)
       assert_match(/;\s*httponly/i, cookie)
-      assert_match(/samesite=strict/i, cookie)
+      assert_match(/samesite=lax/i, cookie)
     end
   end
 end

@@ -18,6 +18,9 @@ The local base URL is `http://localhost:3000`. See the [backend setup guide](../
 | GET | `/health` | Check application health | Public |
 | GET | `/` or `/login` | Display the sign-in form | Public |
 | POST | `/login` | Submit the sign-in form | Public, CSRF protected |
+| POST | `/auth/google_oauth2` | Start Google OpenID Connect sign-in | Public, CSRF protected |
+| GET | `/auth/google_oauth2/callback` | Complete Google OpenID Connect sign-in | Public, provider callback |
+| GET | `/auth/failure` | Handle a cancelled or failed provider sign-in | Public |
 | GET | `/register` | Display the registration form | Public |
 | POST | `/register` | Submit the registration form | Public, CSRF protected |
 | GET | `/games` | Display the authenticated React mounting page | Rails session |
@@ -44,10 +47,18 @@ Tokens expire after 1,800 seconds (30 minutes). A missing, malformed, expired or
 ```
 
 The browser sign-in form creates an encrypted Rails session cookie that is
-HttpOnly and SameSite=Strict, and Secure in production. Browser game requests
+HttpOnly and SameSite=Lax, and Secure in production. `Lax` permits a safe
+top-level OAuth callback to carry the state cookie while cross-site POST
+requests remain blocked. Browser game requests
 use this session; cookie-authenticated POST requests require a Rails CSRF
 token. If an Authorization header is supplied to a protected API endpoint, the
 Bearer JWT takes precedence over the browser session.
+
+When `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` are configured,
+the login page also offers Google OpenID Connect. The provider callback
+requires a verified Google email, links a durable Google subject to the local
+user, and then creates the same Rails browser session. Google provider tokens
+are not sent to JavaScript or persisted by the application.
 
 There is no JWT refresh, individual revocation, or password-reset endpoint. A
 copied API token remains valid until expiration. Browser sessions expire after
