@@ -79,7 +79,7 @@ game data in the `acmebank-postgres` volume.
 docker compose up --build
 ```
 
-Open `http://0.0.0.0:3000/games`. Stop the app with Ctrl-C, or run
+Open `http://localhost:3000/games`. Stop the app with Ctrl-C, or run
 `docker compose down`. To also remove saved accounts and games, use
 `docker compose down --volumes`.
 
