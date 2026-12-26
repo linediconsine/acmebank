@@ -29,6 +29,31 @@ class HanoiSolverTest < ActiveSupport::TestCase
     end
   end
 
+  # Counted instead of timed, so the result does not depend on the machine.
+  class CountingSolver < HanoiSolver
+    attr_reader :calls
+
+    private
+
+    def solve_prefix(count, target)
+      @calls = @calls.to_i + 1
+      super
+    end
+  end
+
+  test "work grows linearly with the number of disks" do
+    random = Random.new(1)
+    [ 3, 10, 20, 64 ].each do |count|
+      boards = Array.new(50) { Array.new(count) { RODS.sample(random: random) }.join }
+      [ "A" * count, "B" * count, *boards ].each do |positions|
+        solver = CountingSolver.new(positions)
+        solver.solve
+        # At most one memo entry per disk and target rod, each making two calls.
+        assert_operator solver.calls, :<=, 6 * count + 1, positions
+      end
+    end
+  end
+
   private
 
   def distances_from_goal(count)

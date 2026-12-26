@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 const baseURL = process.env.PLAYWRIGHT_BASE_URL
 
 // A Rails test server with its own database and three starting disks.
-function railsServer({ port, database, setup, env = {} }) {
+export function railsServer({ port, database, setup, env = {} }) {
   return {
     command: `bin/rails ${setup} && bin/rails server -b 127.0.0.1 -p ${port} --pid tmp/pids/playwright-${port}.pid`,
     cwd: '../backend',

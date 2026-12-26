@@ -37,6 +37,8 @@ counts as 5. Each win adds one disk (up to 64) to the next game. Players
 choose a public nickname when registering and can hide from the leaderboard,
 at sign-up or later in **Settings**.
 
+See [how the solver works and how it scales](docs/HANOI_SOLVER.md).
+
 ## Language
 
 The app supports English and Latin American Spanish. Before you select a
