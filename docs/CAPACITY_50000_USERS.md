@@ -65,6 +65,6 @@ Before committing to 50,000 concurrent users:
 
 Production capacity planning uses PostgreSQL only. SQLite is intentionally
 limited to local development and test workflows and is outside the production
-analysis. The stateless JWT design is suitable for horizontal scaling, but the
+analysis. Rails sessions are protected with encrypted cookies, but the
 PostgreSQL and rate-limit behavior still require coordinated production
 testing.
